@@ -2,7 +2,7 @@
   "name": "chart.js",
   "homepage": "https://www.chartjs.org",
   "description": "Simple HTML5 charts using the canvas element.",
-  "version": "4.5.1",
+  "version": "4.6.1",
   "license": "MIT",
   "type": "module",
   "sideEffects": [
@@ -54,6 +54,24 @@
     "!dist/docs/**",
     "helpers/**"
   ],
+  "scripts": {
+    "autobuild": "rollup -c -w",
+    "copyDeclarations": "node -e \"fs.cpSync('./src/types/', './dist/types/', {recursive:true})\"",
+    "emitDeclarations": "tsc --emitDeclarationOnly && pnpm copyDeclarations",
+    "build": "rollup -c && pnpm emitDeclarations",
+    "dev": "karma start ./karma.conf.cjs --auto-watch --no-single-run --browsers chrome --grep",
+    "dev:ff": "karma start ./karma.conf.cjs --auto-watch --no-single-run --browsers firefox --grep",
+    "docs": "pnpm run build && cross-env NODE_OPTIONS=--openssl-legacy-provider pnpm --filter \"./docs/**\" build",
+    "docs:dev": "pnpm run build && cross-env NODE_OPTIONS=--openssl-legacy-provider pnpm --filter \"./docs/**\" dev",
+    "lint-js": "eslint \"src/**/*.{js,ts}\" \"test/**/*.js\" \"docs/**/*.js\" --cache",
+    "lint-md": "eslint \"**/*.md\" --cache",
+    "lint-types": "pnpm build && node test/types/autogen.js && tsc -p test/types",
+    "lint": "concurrently \"pnpm:lint-*\"",
+    "test": "pnpm lint && pnpm test-ci",
+    "test-ci": "concurrently \"pnpm:test-ci-*\"",
+    "test-ci-karma": "cross-env NODE_ENV=test karma start ./karma.conf.cjs --auto-watch --single-run --coverage --grep",
+    "test-ci-integration": "pnpm --filter \"./test/integration/**\" test"
+  },
   "dependencies": {
     "@kurkle/color": "^0.3.0"
   },
@@ -108,22 +126,14 @@
     "pnpm": ">=8"
   },
   "packageManager": "pnpm@8.13.0",
-  "scripts": {
-    "autobuild": "rollup -c -w",
-    "copyDeclarations": "node -e \"fs.cpSync('./src/types/', './dist/types/', {recursive:true})\"",
-    "emitDeclarations": "tsc --emitDeclarationOnly && pnpm copyDeclarations",
-    "build": "rollup -c && pnpm emitDeclarations",
-    "dev": "karma start ./karma.conf.cjs --auto-watch --no-single-run --browsers chrome --grep",
-    "dev:ff": "karma start ./karma.conf.cjs --auto-watch --no-single-run --browsers firefox --grep",
-    "docs": "pnpm run build && pnpm --filter \"./docs/**\" build",
-    "docs:dev": "pnpm run build && pnpm --filter \"./docs/**\" dev",
-    "lint-js": "eslint \"src/**/*.{js,ts}\" \"test/**/*.js\" \"docs/**/*.js\" --cache",
-    "lint-md": "eslint \"**/*.md\" --cache",
-    "lint-types": "pnpm build && node test/types/autogen.js && tsc -p test/types",
-    "lint": "concurrently \"pnpm:lint-*\"",
-    "test": "pnpm lint && pnpm test-ci",
-    "test-ci": "concurrently \"pnpm:test-ci-*\"",
-    "test-ci-karma": "cross-env NODE_ENV=test karma start ./karma.conf.cjs --auto-watch --single-run --coverage --grep",
-    "test-ci-integration": "pnpm --filter \"./test/integration/**\" test"
+  "pnpm": {
+    "overrides": {
+      "html-entities": "1.4.0"
+    },
+    "peerDependencyRules": {
+      "ignoreMissing": [
+        "chart.js"
+      ]
+    }
   }
 }
