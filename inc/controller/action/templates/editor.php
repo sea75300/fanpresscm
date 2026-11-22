@@ -21,6 +21,12 @@ extends \fpcm\controller\abstracts\controller
     use \fpcm\controller\traits\templates\editor;
 
     /**
+     * vars
+     * @var array
+     */
+    private array $vars = [];
+
+    /**
      *
      * @return string
      */
@@ -105,7 +111,7 @@ extends \fpcm\controller\abstracts\controller
         ]);
 
         $this->view->setBodyClass('m-2');
-        
+
         $this->getVariablesByTemplate();
 
         $this->view->render();
@@ -122,38 +128,80 @@ extends \fpcm\controller\abstracts\controller
         }
 
         $filename = $this->file->getFilename();
-        
-        $tpl = match ($this->parent) {
-            \fpcm\model\templates\variables::articles->value => new \fpcm\model\templates\pub\articles\single(),
-            \fpcm\model\templates\variables::comments->value => new \fpcm\model\templates\pub\comments\single(),
-            default => null
-        };        
-        
-        if ($this->parent === \fpcm\model\templates\variables::comments->value &&
-            (
-                str_starts_with($filename, \fpcm\model\templates\variables::form->value) ||
-                str_ends_with($filename, \fpcm\model\templates\variables::form->value)
-            )
-        ) {
-            $tpl = new \fpcm\model\templates\pub\comments\form();
-        }
-        elseif (substr($filename, -11) === \fpcm\model\templates\variables::extTplOverview->value) {
 
-            $tpl = match ($this->parent) {
-                \fpcm\model\templates\variables::articles->value => new \fpcm\model\templates\pub\articles\overview(),
-                \fpcm\model\templates\variables::comments->value => new \fpcm\model\templates\pub\comments\overview(),
-                default => null
-            };
-        }
-        
+        $isOverview = substr($filename, -11) === \fpcm\model\templates\variables::extTplOverview->value;
+        $isForm = str_starts_with($filename, \fpcm\model\templates\variables::form->value) || str_ends_with($filename, \fpcm\model\templates\variables::form->value);
+
+        $tpl = match (true) {
+            !$isOverview && $this->parent === \fpcm\model\templates\variables::articles->value => new \fpcm\model\templates\pub\articles\single,
+            $isOverview && $this->parent === \fpcm\model\templates\variables::articles->value => new \fpcm\model\templates\pub\articles\overview,
+            $isOverview && $this->parent === \fpcm\model\templates\variables::comments->value => new \fpcm\model\templates\pub\comments\overview,
+            $isForm && $this->parent === \fpcm\model\templates\variables::comments->value => new \fpcm\model\templates\pub\comments\form,
+            default => new \fpcm\model\templates\twig()
+        };
+
         if (!$tpl instanceof \fpcm\model\templates\twig) {
             return;
         }
-        
-        $tpl->asExample();
-        
-        fpcmLogSystem($tpl->getGlobals());
+
+        $tpl->asExample(true);
+
+
+        $this->preparevars($tpl->getGlobals(), \fpcm\model\templates\variables::prefix->value . '.');
+        $this->preparevars($tpl->getVariables());
+
         fpcmLogSystem($tpl->getVariables());
 
+        $this->view->assign('variables', $this->vars);
+
+    }
+
+    /**
+     * Prepare variables from template
+     * @param array $vars
+     * @param string $parent
+     */
+    function preparevars(array $vars, string $parent = '')
+    {
+        ksort($vars, SORT_NATURAL);
+        
+        foreach ($vars as $var => $value) {
+
+            if (!is_int($var)) {
+                $this->vars[] = $this->getDropdownItem($var, $parent, $value);
+            }
+
+            if (is_int($var)) {
+                $this->preparevars($value, '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;');
+                continue;
+            }
+
+            if (is_array($value)) {
+                $this->preparevars($value, $var . '.');
+            }
+
+
+
+        }
+    }
+
+    /**
+     * Get dropdown item
+     * @param string $var
+     * @param string $prefix
+     * @return \fpcm\view\helper\dropdownItem
+     */
+    private function getDropdownItem(string $var, string $prefix, mixed $example = '') : \fpcm\view\helper\dropdownItem
+    {
+        if ($prefix) {
+            $var = $prefix . $var;
+        }
+
+        return (new \fpcm\view\helper\dropdownItem('style-'.\fpcm\classes\tools::getHash($var)))
+            //->setText(sprintf('%s (%s)', $var, $example))
+            ->setText($var)
+            ->setClass('fpcm-editor-ace-item')
+            ->setData(['var' => trim($var, '&nbsp;'), 'action' => 'insertVar'])
+            ->setValue(\fpcm\classes\tools::getHash($var));
     }
 }

@@ -85,30 +85,36 @@ class overview extends \fpcm\model\templates\twig
     }
 
     /**
-     * Assign two excample comments to template
+     * 
+     * Assign example objects to template
+     * @param bool $vars
      * @return bool
      */
     #[\Override]
-    public function asExample(): bool
+    public function asExample(bool $vars = false): bool
     {
         $current = \fpcm\model\system\session::getInstance()->getCurrentUser();
-        
+
         $comment1 = new \fpcm\model\comments\comment();
         $comment1->setName($current->getDisplayname());
         $comment1->setEmail($current->getEmail());
         $comment1->setWebsite((new \fpcm\model\http\request)->getHost());
         $comment1->setText('Duis autem vel eum iriure dolor in hendrerit in vulputate velit esse molestie consequat, vel illum dolore eu feugiat nulla facilisis.');
-        $comment1->setCreatetime(time() - 3600);                
+        $comment1->setCreatetime(time() - 3600);
         $this->assignComment($comment1, 1);
-        
+
+        if ($vars) {
+            return $this->onBeforeRender();
+        }
+
         $comment2 = new \fpcm\model\comments\comment();
         $comment2->setName($current->getDisplayname());
         $comment2->setEmail($current->getEmail());
         $comment2->setWebsite((new \fpcm\model\http\request)->getHost());
         $comment2->setText('Ut wisi enim ad minim veniam, quis nostrud exerci tation ullamcorper suscipit lobortis?');
-        $comment2->setCreatetime(time() - 1800);        
+        $comment2->setCreatetime(time() - 1800);
         $this->assignComment($comment2, 2);
-        
+
         return $this->onBeforeRender();
     }
 

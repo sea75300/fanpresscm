@@ -144,7 +144,7 @@ class twig
                 'debug' => (bool) \fpcm\classes\baseconfig::debugModeActive()
             ]);
 
-            $twig->addGlobal('fpcm', $this->getGlobals());
+            $twig->addGlobal(variables::prefix->value, $this->getGlobals());
 
             if (\fpcm\classes\baseconfig::debugModeActive()) {
                 $twig->addExtension(new \Twig\Extension\DebugExtension());
@@ -268,12 +268,14 @@ class twig
     {
         return \fpcm\model\files\ops::deleteRecursive($this->cachePath);
     }
-    
+
     /**
+     * 
      * Assign example objects to template
+     * @param bool $vars
      * @return bool
      */
-    public function asExample(): bool
+    public function asExample(bool $vars = false): bool
     {
         return true;
     }
@@ -286,7 +288,11 @@ class twig
     {
         return $this->variables;
     }
-    
+
+    /**
+     * Get globals variables
+     * @return array
+     */
     final public function getGlobals() : array
     {
         return [

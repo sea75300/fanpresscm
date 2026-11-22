@@ -16,6 +16,8 @@ namespace fpcm\model\templates;
  */
 enum variables: string {
     
+    case prefix = 'fpcm';
+
     case article = 'article';
 
     case articles = 'articles';
