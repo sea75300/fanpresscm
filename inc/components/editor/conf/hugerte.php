@@ -177,7 +177,7 @@ class hugerte implements \JsonSerializable {
             'link', 'unlink', 'anchor', 'image', 'media', '|',
             'emoticons', 'charmap', 'insertdatetime', 'template', '|',
             'undo', 'redo', 'removeformat', 'searchreplace', 'fullscreen', 'code', 'restoredraft', '|',
-            'fpcm_emoticons', '|', 'help'
+            'visualblocks', '|', 'help'
         ]);
 
         $this->textpattern_patterns = $patterns;
