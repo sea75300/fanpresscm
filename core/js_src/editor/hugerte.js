@@ -55,7 +55,7 @@ fpcm.editor_hugerte = {
         }
 
         if (_config.toolbar !== undefined) {
-            params.toolbar1 = _config.toolbar;
+            params.toolbar1 = _config.toolbar.join(' ');
         }
 
         if (_config.autosave_prefix !== undefined) {
@@ -142,6 +142,10 @@ fpcm.editor_hugerte = {
 
         if (_config.emoticons_append) {
             params.emoticons_append = _config.emoticons_append;
+        }
+
+        if (_config.visualblocks_default_state !== undefined) {
+            params.visualblocks_default_state = _config.visualblocks_default_state;
         }
 
         if (_config.skin) {

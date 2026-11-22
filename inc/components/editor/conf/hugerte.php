@@ -23,127 +23,133 @@ class hugerte implements \JsonSerializable {
      * Editor theme
      * @var string
      */
-    public $theme = 'silver';
+    public string $theme = 'silver';
 
     /**
      * Editor language
      * @var string
      */
-    public $language;
+    public string $language = 'de';
 
     /**
      * plugins setting
-     * @var string
+     * @var array
      */
-    public $plugins;
+    public array $plugins = [];
 
     /**
      * custom_elements setting
      * @var string
      */
-    public $custom_elements = '';
+    public string $custom_elements = '';
 
     /**
      * toolbar setting
      * @var string
      */
-    public $toolbar;
+    public array $toolbar = [];
 
     /**
      * link_class_list setting
-     * @var string
+     * @var array 
      */
-    public $link_class_list;
+    public array $link_class_list;
 
     /**
      * image_class_list setting
      * @var string
      */
-    public $image_class_list;
+    public array $image_class_list;
 
     /**
      * link_list setting
      * @var string
      */
-    public $link_list;
+    public string $link_list;
 
     /**
      * image_list setting
      * @var string
      */
-    public $image_list;
+    public string $image_list = '';
 
     /**
      * textpattern_patterns setting
-     * @var string
+     * @var array
      */
-    public $textpattern_patterns;
+    public array $textpattern_patterns = [];
 
     /**
      * templates setting
-     * @var string
+     * @var array
      */
-    public $templates;
+    public array $templates = [];
 
     /**
      * autosave_prefix setting
      * @var string
      */
-    public $autosave_prefix;
+    public string $autosave_prefix = '';
 
     /**
      * images_upload_url setting
      * @var string
      */
-    public $images_upload_url;
+    public string $images_upload_url = '';
 
     /**
      * automatic_uploads setting
      * @var string
      */
-    public $automatic_uploads;
+    public bool $automatic_uploads = true;
 
     /**
      * width setting
      * @var string
      */
-    public $width = '100%';
+    public string $width = '100%';
 
     /**
      * min_height setting
-     * @var string
+     * @var int
      */
-    public $min_height = 500;
+    public int $min_height = 500;
 
     /**
      * file_picker_types setting
-     * @var string
+     * @var array
      */
-    public $file_picker_types = ['image', 'file', 'media'];
+    public array $file_picker_types = ['image', 'file', 'media'];
 
     /**
      * pagebreak_separator setting
      * @var string
      */
-    public $pagebreak_separator;
+    public string $pagebreak_separator;
+
+    /**
+     * image_caption setting
+     * @var bool
+     */
+    public bool $image_caption = true;
 
     /**
      * image_caption setting
      * @var string
      */
-    public $image_caption = true;
+    public string $skin = 'oxide';
 
     /**
      * image_caption setting
      * @var string
      */
-    public $skin = 'oxide';
+    public string $content_css = 'hugerte-5';
 
     /**
-     * image_caption setting
-     * @var string
+     * Visual blocks editing flag
+     * @var bool
      */
-    public $content_css = 'hugerte-5';
+    public bool $visualblocks_default_state = true;
 
     /**
      * Constructor
@@ -167,7 +173,7 @@ class hugerte implements \JsonSerializable {
         $this->link_class_list = $cssClasses;
         $this->image_class_list = $cssClasses;
 
-        $this->toolbar = implode(' ', [
+        $this->toolbar = [
             'formatselect','fontsizeselect', '|',
             'bold', 'italic', 'underline', 'strikethrough', '|', 
             'forecolor', 'backcolor', '|',
@@ -178,7 +184,7 @@ class hugerte implements \JsonSerializable {
             'emoticons', 'charmap', 'insertdatetime', 'template', '|',
             'undo', 'redo', 'removeformat', 'searchreplace', 'fullscreen', 'code', 'restoredraft', '|',
             'visualblocks', '|', 'help'
-        ]);
+        ];
 
         $this->textpattern_patterns = $patterns;
         $this->templates = $drafts;
@@ -188,7 +194,6 @@ class hugerte implements \JsonSerializable {
         $this->image_list = \fpcm\classes\tools::getFullControllerLink('ajax/autocomplete', ['src' => 'editorfiles', 'tinyMce' => true]);
 
         $this->images_upload_url = \fpcm\classes\tools::getFullControllerLink('ajax/editor/imgupload');
-        $this->automatic_uploads = true;
 
         if (\fpcm\model\system\session::getInstance()?->getCurrentUser()?->getUserMeta()?->system_darkmode) {
             $this->skin .= '-dark';
