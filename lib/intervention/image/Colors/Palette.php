@@ -269,7 +269,7 @@ class Palette implements PaletteInterface
         return new self(
             array_filter(
                 array_map(fn(Bin $bin): ColorInterface => $bin->color, $this->bins),
-                fn(ColorInterface $color) => $callback($color),
+                fn(ColorInterface $color): mixed => $callback($color),
             ),
         );
     }
@@ -283,7 +283,7 @@ class Palette implements PaletteInterface
     {
         return new self(
             array_map(
-                fn(ColorInterface $color) => $callback($color),
+                fn(ColorInterface $color): mixed => $callback($color),
                 array_map(fn(Bin $bin): ColorInterface => $bin->color, $this->bins),
             ),
         );
@@ -371,7 +371,6 @@ class Palette implements PaletteInterface
         );
 
         // reorder colors based on sorted indices and preserve keys
-        // @phpstan-ignore missingType.checkedException
         $this->bins = array_combine(
             $indices,
             array_map(fn(string $index): Bin => $originalBins[$index], $indices),

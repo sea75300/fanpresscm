@@ -53,7 +53,7 @@ class filelist extends \fpcm\controller\abstracts\ajaxController
      */
     public function request()
     {
-        $this->mode = $this->request->fetchAll('mode', [
+        $this->mode = (int) $this->request->fetchAll('mode', [
             \fpcm\model\http\request::FILTER_CASTINT
         ]);
 
