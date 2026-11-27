@@ -39,7 +39,7 @@
                 <span class="date">{{ article.date }}</span> &bull;
                 <span class="author">Author: <a href="mailto:{{ article.authorEmail }}">{{ article.author }}</a></span> &bull;
                 <span class="link"><a href="{{ article.permaLink }}">Artikel-Link</a></span>
-                {% if fpcm.commentsActive and article.commentsActive %}
+                {% if fpcm.settings.commentsActive and article.commentsActive %}
                      &bull; <span class="comment"><a href="{{ article.commentLink }}">{{ article.commentCount }} {{ translate('COMMMENT_HEADLINE') }}</a></span>
                 {% endif %}
             </div>
@@ -48,7 +48,7 @@
                 Quelle(n): {{ article.sources }}
             </div>
             {% endif %}
-            {% if fpcm.shares.show %}
+            {% if fpcm.settings.shares.show %}
             <div class="source-links">            
                 {% set buttons = share_buttons(article.headline, article.permaLink) %}
                 {% include 'sharebuttons.html.twig' with {'buttons': buttons, 'oid': article.id } %}

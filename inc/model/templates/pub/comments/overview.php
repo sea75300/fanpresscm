@@ -96,6 +96,7 @@ class overview extends \fpcm\model\templates\twig
         $current = \fpcm\model\system\session::getInstance()->getCurrentUser();
 
         $comment1 = new \fpcm\model\comments\comment();
+        $comment1->setId(1);
         $comment1->setName($current->getDisplayname());
         $comment1->setEmail($current->getEmail());
         $comment1->setWebsite((new \fpcm\model\http\request)->getHost());
@@ -108,6 +109,7 @@ class overview extends \fpcm\model\templates\twig
         }
 
         $comment2 = new \fpcm\model\comments\comment();
+        $comment1->setId(2);
         $comment2->setName($current->getDisplayname());
         $comment2->setEmail($current->getEmail());
         $comment2->setWebsite((new \fpcm\model\http\request)->getHost());

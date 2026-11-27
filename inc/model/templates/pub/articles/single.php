@@ -76,14 +76,14 @@ class single extends \fpcm\model\templates\twig
 
     /**
      * Register functions
-     * @param \Twig\Environment $twig
      * @return bool
      */
     #[\Override]
-    public function registerFunctions(\Twig\Environment &$twig) : bool
+    public function registerFunctions() : bool
     {
-
-        $twig->addFunction(new \Twig\TwigFunction(
+        $this->registerCommonFunctions();
+        
+        $this->twig->addFunction(new \Twig\TwigFunction(
             'input_field',
             function (string $name, mixed $value = '', string $type = 'text', string $label = '', string $id = '') {
                 return (new \fpcm\view\helper\textInput($name, $id))
@@ -93,7 +93,7 @@ class single extends \fpcm\model\templates\twig
             }
         ));
 
-        $twig->addFunction(new \Twig\TwigFunction(
+        $this->twig->addFunction(new \Twig\TwigFunction(
             'textarea',
             function (string $name, mixed $value = '', string $label = '', string $id = '') {
                 return (new \fpcm\view\helper\textarea($name, $id))
@@ -102,7 +102,7 @@ class single extends \fpcm\model\templates\twig
             }
         ));
 
-        $twig->addFunction(new \Twig\TwigFunction(
+        $this->twig->addFunction(new \Twig\TwigFunction(
             'checkbox',
             function (string $name, mixed $selected = '', mixed $value = 1, string $label = '', string $id = '') {
                 return (new \fpcm\view\helper\checkbox($name, $id))

@@ -6,7 +6,7 @@
 
 <section>
     <article>
-        {% if fpcm.is_logged_in %}
+        {% if fpcm.settings.is_logged_in %}
         <div class="fpcm-pub-articletoolbar-article">
             {% if fpcm.permissions.canEdit %}
                 <a class="btn" target="_blank" href="{{ article.editLink }}">{{ translate('GLOBAL_EDIT') }}</a>
@@ -38,7 +38,7 @@
                 <span class="date">{{ article.date }}</span> &bull;
                 <span class="author">Author: <a href="mailto:{{ article.authorEmail }}">{{ article.author }}</a></span> &bull;
                 <span class="link"><a href="{{ article.permaLink }}">Artikel-Link</a></span> &bull;
-                {% if fpcm.commentsActive and article.commentsActive %}
+                {% if fpcm.settings.commentsActive and article.commentsActive %}
                 <span class="comment"><a href="{{ article.commentLink }}">{{ article.commentCount }} {{ translate('COMMMENT_HEADLINE') }}</a></span>
                 {% endif %}
             </div>
@@ -47,7 +47,7 @@
                 Quelle(n): {{ article.sources }}
             </div>
             {% endif %}
-            {% if fpcm.shares.show %}
+            {% if fpcm.settings.shares.show %}
             <div class="source-links">            
                 {% set buttons = share_buttons(article.headline, article.permaLink) %}
                 {% include 'sharebuttons.html.twig' with {'buttons': buttons, 'oid': article.id } %}
@@ -60,6 +60,6 @@
     <div id="fpcm-pub-comments"></div>
 </section>
 
-{% if fpcm.commentsActive and article.commentsActive %}
+{% if fpcm.settings.commentsActive and article.commentsActive %}
     {% include 'form.html.twig' with { 'form': form } %}
 {% endif %}

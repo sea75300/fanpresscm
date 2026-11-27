@@ -33,6 +33,8 @@ class twig
 
     const VAR_JS_VARS = 'scriptVars';
 
+    const VAR_SETTINGS = 'settings';
+
     /**
      * base template file name
      * @var string
@@ -88,6 +90,12 @@ class twig
     private ?\fpcm\model\permissions\permissions $permissions = null;
 
     /**
+     * Twig instance
+     * @var \Twig\Environment|null
+     */
+    protected ?\Twig\Environment $twig = null;
+
+    /**
      * Constructor
      * @param array $variables
      */
@@ -131,37 +139,14 @@ class twig
     {
 
         try {
-
             $this->onBeforeRender();
-
-            require_once \fpcm\classes\loader::libGetFilePath('twig/vendor');
-
-            $loader = new \Twig\Loader\FilesystemLoader($this->paths, $this->base);
-
-            $twig = new \Twig\Environment($loader, [
-                'cache' => $this->cachePath,
-                'autoescape' => false,
-                'debug' => (bool) \fpcm\classes\baseconfig::debugModeActive()
-            ]);
-
-            $twig->addGlobal(variables::prefix->value, $this->getGlobals());
-
-            if (\fpcm\classes\baseconfig::debugModeActive()) {
-                $twig->addExtension(new \Twig\Extension\DebugExtension());
+            $this->initInstance();
+            
+            if ($this->twig === null) {
+                return 'TWIG ERROR!';
             }
-
-            $twig->addFunction(new \Twig\TwigFunction(
-                'translate',
-                function (string $var, ...$replacements) {
-                    return $this->getLanguage()->translate($var, $replacements, true);
-                }
-            ));
-
-            $this->registerFunctions($twig);
-
-            $this->onRender($twig);
-
-            return $twig->render($this->template, $this->variables);
+            
+            return $this->twig->render($this->template, $this->variables);
         } catch (\Exception $exc) {
             trigger_error($exc, E_USER_NOTICE);
 
@@ -171,7 +156,48 @@ class twig
 
             return 'TWIG ERROR!';
         }
+    }
 
+    /**
+     * Init twig object instance
+     * @return void
+     */
+    final public function initInstance() : void
+    {
+        require_once \fpcm\classes\loader::libGetFilePath('twig/vendor');
+        
+        $loader = new \Twig\Loader\FilesystemLoader($this->paths, $this->base);
+
+        $this->twig = new \Twig\Environment($loader, [
+            'cache' => $this->cachePath,
+            'autoescape' => false,
+            'debug' => (bool) \fpcm\classes\baseconfig::debugModeActive()
+        ]);
+
+        $this->twig->addGlobal(variables::prefix->value, $this->getGlobals());
+
+        if (\fpcm\classes\baseconfig::debugModeActive()) {
+            $this->twig->addExtension(new \Twig\Extension\DebugExtension());
+        }
+
+        $this->twig->addFunction(new \Twig\TwigFunction(
+            'translate',
+            function (string $var, ...$replacements) {
+                return $this->getLanguage()->translate($var, $replacements, true);
+            }
+        ));
+
+        $this->registerFunctions();
+        $this->onRender();
+    }
+
+    /**
+     * List of function defined in Twig
+     * @return array
+     */
+    final function getFunctions() : array
+    {
+        return $this->twig->getFunctions();
     }
 
     /**
@@ -194,10 +220,9 @@ class twig
 
     /**
      * On render event
-     * @param \Twig\Environment $twig
      * @return bool
      */
-    public function onRender(\Twig\Environment &$twig) : bool
+    public function onRender() : bool
     {
         return true;
     }
@@ -207,7 +232,7 @@ class twig
      * @param \Twig\Environment $twig
      * @return bool
      */
-    public function registerFunctions(\Twig\Environment &$twig) : bool
+    public function registerFunctions() : bool
     {
         return true;
     }
@@ -298,13 +323,15 @@ class twig
         return [
             self::VAR_BASE_PATH => \fpcm\classes\tools::getFullControllerLink(),
             self::VAR_DEBUG => \fpcm\classes\baseconfig::debugModeActive(),
-            self::VAR_LOGGED_IN => \fpcm\model\system\session::getInstance()->exists(),
             self::VAR_PERMISSIONS => $this->fetchPermissions(),
-            self::VAR_SHARE => [
-                'show' => $this->getConfig()->system_show_share,
-                'count' => $this->getConfig()->system_share_count
+            self::VAR_SETTINGS => [                
+                self::VAR_LOGGED_IN => \fpcm\model\system\session::getInstance()->exists(),
+                self::VAR_SHARE => [
+                    'show' => $this->getConfig()->system_show_share,
+                    'count' => $this->getConfig()->system_share_count
+                ],
+                self::VAR_COMMENTS_ACTIVE => $this->getConfig()->system_comments_enabled,
             ],
-            self::VAR_COMMENTS_ACTIVE => $this->getConfig()->system_comments_enabled,
             self::VAR_JS_VARS => $this->scriptVars
 
         ];

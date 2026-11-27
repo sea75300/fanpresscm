@@ -28,12 +28,6 @@ class overview extends \fpcm\model\templates\twig
     private array $vars = [];
 
     /**
-     * Pager settings
-     * @var array
-     */
-    private array $pager = [];
-
-    /**
      * On init event
      * @return bool
      */
@@ -42,6 +36,7 @@ class overview extends \fpcm\model\templates\twig
     {
         $this->vars = [
             \fpcm\model\templates\variables::articles->value => [],
+            \fpcm\model\templates\variables::pager->value => [],
         ];
 
         return true;
@@ -64,7 +59,7 @@ class overview extends \fpcm\model\templates\twig
         string $action
     )
     {
-        $this->pager = [$count, $perPage, $current, $archive, $action];
+        $this->vars[\fpcm\model\templates\variables::pager->value] = [$count, $perPage, $current, $archive, $action];
     }
 
     /**
@@ -95,12 +90,55 @@ class overview extends \fpcm\model\templates\twig
     #[\Override]
     public function onBeforeRender(): bool
     {
-        $this->vars[\fpcm\model\templates\variables::pager->value] = $this->pager;
-
         return $this->fromSystemTemplate(
             'articles.html.twig', //$this->getConfig()->articles_template_active,
             $this->vars
         );
+    }
+
+    /**
+     * Register functions
+     * @return bool
+     */
+    #[\Override]
+    public function registerFunctions() : bool
+    {
+        $this->registerCommonFunctions();
+
+        $this->twig->addFunction(new \Twig\TwigFunction(
+            'get_pager',
+            function (array $pager) {
+
+                list($items, $perPage, $current, $archive, $action) = $pager;
+
+                $count = ceil($items / $perPage);
+                if (!$count) {
+                    return [];
+                }
+
+                $result = [
+                    'pages' => [],
+                    'next' => $current < $count ? sprintf('%s?module=%s&page=%d', $this->getConfig()->system_url, $action, $current + 1) : '',
+                    'previous' => $current > 1 ? sprintf('%s?module=%s&page=%d', $this->getConfig()->system_url, $action, $current - 1) : '',
+                    'archive' => $archive ? sprintf('%s?module=fpcm/archive', $this->getConfig()->system_url) : ''
+                ];
+
+                foreach (array_fill(1, $count, []) as $key => &$value) {
+
+                    $result['pages'][] = [
+                        'label' => $key,
+                        'class' => $key == $current || ($key == 1 && !$current) ? 'fpcm-pub-pagination-page-active' : '',
+                        'link'  => $key >= 2
+                                ? sprintf('%s?module=%s&page=%d', $this->getConfig()->system_url, $action, $key)
+                                : sprintf('%s?module=%s', $this->getConfig()->system_url, $action)
+                    ];
+                }
+
+                return $result;
+            }
+        ));
+        
+        return true;
     }
 
 }

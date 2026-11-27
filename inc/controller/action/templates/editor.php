@@ -145,13 +145,21 @@ extends \fpcm\controller\abstracts\controller
         }
 
         $tpl->asExample(true);
+        $tpl->initInstance();
 
+        $defined = array_keys($tpl->getFunctions());
 
-        $this->preparevars($tpl->getGlobals(), \fpcm\model\templates\variables::prefix->value . '.');
-        $this->preparevars($tpl->getVariables());
-
-        fpcmLogSystem($tpl->getVariables());
-
+        $functions = [];
+        
+        foreach (array_slice($defined, array_search('translate', $defined) ) as $fn) {
+            $functions[$fn] = $this->language->translate('TEMPLATE_EDITOR_FUNCTION_' . strtoupper($fn));
+        }
+        
+        
+        $this->preparevars('globals',  $tpl->getGlobals(), \fpcm\model\templates\variables::prefix->value . '.');
+        $this->preparevars('template',  $tpl->getVariables());
+        $this->preparevars('functions', $functions);       
+        
         $this->view->assign('variables', $this->vars);
 
     }
@@ -161,47 +169,36 @@ extends \fpcm\controller\abstracts\controller
      * @param array $vars
      * @param string $parent
      */
-    function preparevars(array $vars, string $parent = '')
+    function preparevars(string $type, array $vars, string $parent = '')
     {
         ksort($vars, SORT_NATURAL);
         
+        $listVar = $this->language->translate('TEMPLATE_EDITOR_VARS_ARRAY');
+
         foreach ($vars as $var => $value) {
 
-            if (!is_int($var)) {
-                $this->vars[] = $this->getDropdownItem($var, $parent, $value);
+            if ($value === null) {
+                continue;
             }
-
-            if (is_int($var)) {
-                $this->preparevars($value, '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;');
+            
+            if (is_array($value) && isset($value[0])) {
+                $this->preparevars($type, [$var => $listVar], $parent);
+                $this->preparevars($type, $value[0], '... ');                
+                continue;
+            }            
+            
+            if (is_array($value)) {
+                $this->preparevars($type, $value, $parent . $var . '.');
                 continue;
             }
 
-            if (is_array($value)) {
-                $this->preparevars($value, $var . '.');
-            }
-
+            $this->vars[$type][] = [
+                'label' => $parent . $var,
+                'descr' => is_array($value) ? $listVar : $value
+            ];
 
 
         }
     }
 
-    /**
-     * Get dropdown item
-     * @param string $var
-     * @param string $prefix
-     * @return \fpcm\view\helper\dropdownItem
-     */
-    private function getDropdownItem(string $var, string $prefix, mixed $example = '') : \fpcm\view\helper\dropdownItem
-    {
-        if ($prefix) {
-            $var = $prefix . $var;
-        }
-
-        return (new \fpcm\view\helper\dropdownItem('style-'.\fpcm\classes\tools::getHash($var)))
-            //->setText(sprintf('%s (%s)', $var, $example))
-            ->setText($var)
-            ->setClass('fpcm-editor-ace-item')
-            ->setData(['var' => trim($var, '&nbsp;'), 'action' => 'insertVar'])
-            ->setValue(\fpcm\classes\tools::getHash($var));
-    }
 }
