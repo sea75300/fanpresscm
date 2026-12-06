@@ -43,15 +43,16 @@ extends \fpcm\controller\abstracts\controller
     {
         $this->hash = $this->request->fromGET('hash');
         $this->parent = $this->request->fromGET('parent');
-        if (!$this->hash || !$this->parent) {
+        if (!$this->hash || !$this->parent || !$this->validateParent($this->parent)) {
+            $this->view = new \fpcm\view\error('TEMPLATES_ERROR_LOGIN');
             return false;
         }
 
         try {
             $this->initFile();
         } catch (\Exception $e) {
-            $this->view->addErrorMessage($e->getMessage());
-            return true;
+            $this->view = new \fpcm\view\error('TEMPLATES_ERROR_LOGIN');
+            return false;
         }
 
         return true;
@@ -129,7 +130,8 @@ extends \fpcm\controller\abstracts\controller
 
         $filename = $this->file->getFilename();
 
-        $isOverview = substr($filename, -11) === \fpcm\model\templates\variables::extTplOverview->value;
+        $isOverview = str_ends_with($filename, \fpcm\model\templates\variables::extTplOverview->value);
+
         $isForm = str_starts_with($filename, \fpcm\model\templates\variables::form->value) || str_ends_with($filename, \fpcm\model\templates\variables::form->value);
 
         $tpl = match (true) {
@@ -144,22 +146,22 @@ extends \fpcm\controller\abstracts\controller
             return;
         }
 
-        $tpl->asExample(true);
+        $tpl->setEditorMode();
+        $tpl->asExample();
         $tpl->initInstance();
 
         $defined = array_keys($tpl->getFunctions());
 
         $functions = [];
-        
+
         foreach (array_slice($defined, array_search('translate', $defined) ) as $fn) {
             $functions[$fn] = $this->language->translate('TEMPLATE_EDITOR_FUNCTION_' . strtoupper($fn));
         }
-        
-        
-        $this->preparevars('globals',  $tpl->getGlobals(), \fpcm\model\templates\variables::prefix->value . '.');
-        $this->preparevars('template',  $tpl->getVariables());
-        $this->preparevars('functions', $functions);       
-        
+
+        $this->preparevars('globals', $tpl->getGlobals(), \fpcm\model\templates\variables::prefix->value . '.');
+        $this->preparevars('template', $tpl->getVariables());
+        $this->preparevars('functions', $functions);
+
         $this->view->assign('variables', $this->vars);
 
     }
@@ -169,10 +171,13 @@ extends \fpcm\controller\abstracts\controller
      * @param array $vars
      * @param string $parent
      */
-    function preparevars(string $type, array $vars, string $parent = '')
+    function preparevars(string $type, array|string $vars, string $parent = '')
     {
-        ksort($vars, SORT_NATURAL);
-        
+        if (is_array($vars)) {
+            ksort($vars, SORT_NATURAL);
+        }
+
+
         $listVar = $this->language->translate('TEMPLATE_EDITOR_VARS_ARRAY');
 
         foreach ($vars as $var => $value) {
@@ -180,24 +185,34 @@ extends \fpcm\controller\abstracts\controller
             if ($value === null) {
                 continue;
             }
-            
-            if (is_array($value) && isset($value[0])) {
-                $this->preparevars($type, [$var => $listVar], $parent);
-                $this->preparevars($type, $value[0], '... ');                
-                continue;
-            }            
-            
-            if (is_array($value)) {
-                $this->preparevars($type, $value, $parent . $var . '.');
-                continue;
+
+            $subParent = '...';
+            if (!is_int($var)) {
+
+                $subParent = $parent . $var;
+
+                $descr = match (true) {
+                    is_array($value) && array_is_list($value) => $listVar,
+                    is_array($value) && !array_is_list($value) => null,
+                    !trim($value) => $this->language->translate('TEMPLATE_EDITOR_VARIABLE_' . strtoupper(str_replace('.', '_', $subParent))),
+                    default => $value,
+                };
+                
+                $subParent .= '.';
+
+                if ($descr !== null) {
+                    $this->vars[$type][] = [
+                        'label' => $parent . $var,
+                        'descr' => $descr
+                    ];
+                }
+
             }
 
-            $this->vars[$type][] = [
-                'label' => $parent . $var,
-                'descr' => is_array($value) ? $listVar : $value
-            ];
-
-
+            if (is_array($value)) {
+                $this->preparevars($type, $value, $subParent);
+                continue;
+            }
         }
     }
 

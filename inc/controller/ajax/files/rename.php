@@ -98,7 +98,7 @@ class rename extends \fpcm\controller\abstracts\ajaxController
                 \fpcm\view\message::TYPE_NOTICE
             );
             
-            $this->response->setReturnData()->fetch();            
+            $this->response->setReturnData($msg)->fetch();            
 
         }
         else {

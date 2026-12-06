@@ -18,7 +18,9 @@ namespace fpcm\model\templates\pub\comments;
 class form extends \fpcm\model\templates\twig
 {
 
-    use \fpcm\model\templates\pub\traits\comment;
+    use \fpcm\model\templates\pub\traits\comment,
+        \fpcm\model\templates\pub\traits\commentForm,
+        \fpcm\model\templates\pub\traits\examples;
 
     /**
      * vars within this template
@@ -66,5 +68,29 @@ class form extends \fpcm\model\templates\twig
             $this->vars
         );
     }
+    
+    #[\Override]
+    public function asExample(): bool
+    {
+        $this->assignCommentToForm(
+            $this->getArticle1(),
+            $this->getComment1(),
+            \fpcm\components\components::getChatptchaProvider()
+        );
+
+        return true;
+    }
+
+        /**
+     * Register form functions
+     * @return bool
+     */
+    #[\Override]
+    public function registerFunctions(): bool
+    {
+        $this->registerCommentFormFunctions();
+        return true;
+    }
+
 
 }

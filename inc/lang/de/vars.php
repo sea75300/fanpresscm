@@ -881,6 +881,7 @@ $lang = array (
   'SYSTEM_STATS_UPLOAD_SIZE' => 'Größe des Upload-Ordners',
   'SYSTEM_STATS_USERS' => 'Benutzer (davon aktiv)',
   'SYSTEM_UPDATE' => '{{icon="sync"}} Verfügbare Updates',
+  'TEMPLATES_ERROR_LOGIN' => 'Die Template-Verwaltung konnte aufgrund ungültiger Daten nicht geladen werden.',
   'TEMPLATES_FOLDER_ARTICLES' => 'Artikel',
   'TEMPLATES_FOLDER_COMMENTS' => 'Kommentare',
   'TEMPLATES_FOLDER_COMMON' => 'Sonstige',

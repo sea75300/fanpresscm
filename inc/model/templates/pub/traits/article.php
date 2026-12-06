@@ -66,7 +66,9 @@ trait article {
             );
         }
 
-
+        
+        fpcmLogSystem($categories);
+        
         return [
             'id' => $article->getId(),
             'headline' => $article->getTitle(),
@@ -74,22 +76,28 @@ trait article {
             'textShort' => $this->parseTextShort($content, $article->getElementLink()),
             'date' => date($this->getConfig()->system_dtmask, $article->getCreatetime()),
             'statusPinned' => $article->getPinned(),
-            'commentCount' => $commentCount,
-            'commentsActive' => $article->getComments(),
-            'author' => $author ? $author->getDisplayname() : '',
-            'authorEmail' => ($author ? $author->getEmail() : ''),
-            'authorAvatar' => $author ? \fpcm\model\users\author::getAuthorImageDataOrPath($author, false) : '',
-            'authorInfoText' => $author ? nl2br($author->getUsrinfo(), false) : '',
             'changeDate' => date($this->getConfig()->system_dtmask, $article->getChangetime()),
             'changeUser' => $changeUser ? $changeUser->getDisplayname() : '',
-            'categoryIcons' => array_values($categories),
-            'categoryTexts' => array_keys($categories),
             'permaLink' => $article->getElementLink(),
-            'commentLink' => $article->getElementLink('#comments'),
-            'articleImage' => $article->getArticleImage(),
+            'articleImage' => $article->getImagepath(),
             'sources' => $sources,
             'oldarticle' => $article->isOldArticle(),
-            'editLink' => $article->getEditLink()
+            'editLink' => $article->getEditLink(),
+            'author' => [
+                'name' => $author?->getDisplayname(),
+                'email' => $author?->getEmail(),
+                'info' => $author?->getUsrinfo(),
+                'avatar' => \fpcm\model\users\author::getAuthorImageDataOrPath($author ?? null, false)
+            ],
+            'categories' => [
+                'icons' => array_values($categories),
+                'texts' => array_keys($categories)
+            ],
+            'comments' => [
+                'link' => $article->getElementLink('#comments'),
+                'active' => $article->getComments(),
+                'count' => $commentCount
+            ]
         ];
     }
 
@@ -97,7 +105,7 @@ trait article {
      * Event directly before render processes
      * @return bool
      */
-    public function registerCommonFunctions(): bool
+    public function registerCommonArticleFunctions(): bool
     {
         $this->twig->addFunction(new \Twig\TwigFunction(
             'share_buttons',

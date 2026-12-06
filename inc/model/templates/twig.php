@@ -96,6 +96,12 @@ class twig
     protected ?\Twig\Environment $twig = null;
 
     /**
+     * Editor mode
+     * @var bool
+     */
+    protected bool $editor = false;
+
+    /**
      * Constructor
      * @param array $variables
      */
@@ -105,6 +111,17 @@ class twig
         $this->onInit();
     }
 
+    /**
+     * Is template in editor mode
+     * @param bool $mode
+     * @return static
+     */
+    final public function setEditorMode(bool $mode = true): static
+    {
+        $this->editor = $mode;
+        return $this;
+    }
+    
     /**
      * Load system template
      * @param string $path
@@ -297,10 +314,9 @@ class twig
     /**
      * 
      * Assign example objects to template
-     * @param bool $vars
      * @return bool
      */
-    public function asExample(bool $vars = false): bool
+    public function asExample(): bool
     {
         return true;
     }

@@ -43,6 +43,10 @@ trait editor {
         return $this->permissions->system->templates || $this->permissions->system->drafts;
     }
 
+    /**
+     * Init editor file
+     * @throws \Exception
+     */
     private function initFile()
     {
         $list = match ($this->parent) {
@@ -61,9 +65,26 @@ trait editor {
         if (!$this->file->isWritable()) {
             throw new \Exception('FILE_NOT_WRITABLE');
         }
-        
+
         if ($this->file instanceof \fpcm\model\files\templatefile) {
             $this->file->loadContent();
         }
+    }
+
+    /**
+     * Check parent for valid value
+     * @param string $parent
+     * @return bool
+     */
+    private function validateParent(string $parent) : bool
+    {
+
+        $whitelist = [
+            \fpcm\model\templates\variables::articles->value,
+            \fpcm\model\templates\variables::comments->value,
+            \fpcm\model\templates\variables::common->value
+        ];
+
+        return in_array($parent, $whitelist);
     }
 }

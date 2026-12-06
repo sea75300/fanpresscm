@@ -356,7 +356,7 @@ abstract class cron implements \fpcm\model\interfaces\cron {
         $values[] = $this->cronName;
         
         
-        return $this->dbcon->update($this->table, $fields, $values, 'cjname = ?');
+        return $this->dbcon->update($this->table, $fields, array_values($values), 'cjname = ?');
     }
 
     /**

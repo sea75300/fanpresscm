@@ -20,7 +20,7 @@
             return '<li>' . $colorCb($line) . '</li>';
 
         }, $item->text);
-        $item = (new fpcm\view\helper\accordionItem('pkgmgr-log-' . $key))->setText("{$item->time}: {$item->pkgname}")->setValue('<ul>' . implode('', $lines) . '</ul>')->setParent('pkgmgr-log');
+        $item = (new fpcm\view\helper\accordionItem('pkgmgr-log-' . $key))->setText("{$item->time} - {$item->pkgname}")->setValue('<ul>' . implode('', $lines) . '</ul>')->setParent('pkgmgr-log');
     });
 
     $theView->accordion('pkgmgr-log')->setItems($items);

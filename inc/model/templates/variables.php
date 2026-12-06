@@ -23,6 +23,8 @@ enum variables: string {
     case articles = 'articles';
 
     case comments = 'comments';
+
+    case common = 'common';
     
     case pager = 'pager_settings';
     

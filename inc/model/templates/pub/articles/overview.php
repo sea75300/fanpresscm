@@ -103,7 +103,7 @@ class overview extends \fpcm\model\templates\twig
     #[\Override]
     public function registerFunctions() : bool
     {
-        $this->registerCommonFunctions();
+        $this->registerCommonArticleFunctions();
 
         $this->twig->addFunction(new \Twig\TwigFunction(
             'get_pager',

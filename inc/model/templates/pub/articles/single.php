@@ -20,7 +20,9 @@ class single extends \fpcm\model\templates\twig
 
     use \fpcm\model\traits\shareLinks,
         \fpcm\model\templates\pub\traits\article,
-        \fpcm\model\templates\pub\traits\comment;
+        \fpcm\model\templates\pub\traits\comment,
+        \fpcm\model\templates\pub\traits\commentForm,
+        \fpcm\model\templates\pub\traits\examples;
 
     /**
      * vars within this template
@@ -57,7 +59,6 @@ class single extends \fpcm\model\templates\twig
     ): bool
     {
         $this->vars[\fpcm\model\templates\variables::article->value] = $this->apply($article, $author, $changeUser, $categories, $commentCount);
-
         return true;
     }
 
@@ -81,38 +82,35 @@ class single extends \fpcm\model\templates\twig
     #[\Override]
     public function registerFunctions() : bool
     {
-        $this->registerCommonFunctions();
-        
-        $this->twig->addFunction(new \Twig\TwigFunction(
-            'input_field',
-            function (string $name, mixed $value = '', string $type = 'text', string $label = '', string $id = '') {
-                return (new \fpcm\view\helper\textInput($name, $id))
-                    ->setType($type)
-                    ->setValue($value)
-                    ->setText($label);
-            }
-        ));
+        $this->registerCommonArticleFunctions();
+        if ($this->editor) {
+            return true;
+        }
 
-        $this->twig->addFunction(new \Twig\TwigFunction(
-            'textarea',
-            function (string $name, mixed $value = '', string $label = '', string $id = '') {
-                return (new \fpcm\view\helper\textarea($name, $id))
-                    ->setValue($value)
-                    ->setText($label);
-            }
-        ));
-
-        $this->twig->addFunction(new \Twig\TwigFunction(
-            'checkbox',
-            function (string $name, mixed $selected = '', mixed $value = 1, string $label = '', string $id = '') {
-                return (new \fpcm\view\helper\checkbox($name, $id))
-                    ->setValue($value)
-                    ->setText($label)
-                    ->setSelected($selected);
-            }
-        ));
-
+        $this->registerCommentFormFunctions();
         return true;
     }
+
+    /**
+     * Init example
+     * @return bool
+     */
+    #[\Override]
+    public function asExample(): bool {
+
+        $current = \fpcm\model\system\session::getInstance()->getCurrentUser();
+        $article = $this->getArticle1();
+
+        $this->assignArticle(
+            $article,
+            $current,
+            $current,
+            (new \fpcm\model\categories\categoryList)->assignPublic($article),
+            mt_rand(0, 10)
+        );
+        
+        return $this->onBeforeRender();
+    }
+
 
 }

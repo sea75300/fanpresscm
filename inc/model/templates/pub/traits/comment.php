@@ -57,69 +57,6 @@ trait comment
     }
 
     /**
-     * Assign object data
-     * @param \fpcm\model\articles\article $article
-     * @param \fpcm\model\comments\comment $comment
-     * @param type $captcha
-     * @param bool $privacy
-     * @return bool
-     */
-    final public function assignCommentToForm(
-        \fpcm\model\articles\article $article,
-        \fpcm\model\comments\comment $comment,
-        object $captcha,
-        bool $privacy = false
-    ): bool
-    {
-        if (!$captcha instanceof \fpcm\model\abstracts\spamCaptcha) {
-            throw new Exception('$captcha must be an instance of \fpcm\model\abstracts\spamCaptcha');
-        }
-        
-        $this->vars[\fpcm\model\templates\variables::form->value] = [
-            'formHeadline' => $this->getLanguage()->translate('COMMENTS_PUBLIC_FORMHEADLINE'),
-            'submitUrl' => $article->getElementLink(),
-            'nameField' => new \fpcm\model\templates\twigField(
-                'newcomment[name]',
-                $comment->getName()
-            ),
-            'emailField' => new \fpcm\model\templates\twigField(
-                'newcomment[email]', 
-                $comment->getEmail()
-            ),
-            'websiteField' => new \fpcm\model\templates\twigField(
-                'newcomment[website]',
-                $comment->getWebsite()
-            ),
-            'textfield' => new \fpcm\model\templates\twigField(
-                'newcomment[text]',
-                $comment->getText()
-            ),
-            'tags' => new \fpcm\model\templates\twigField(
-                value: \fpcm\model\comments\comment::COMMENT_TEXT_HTMLTAGS_CHECK
-            ),
-            'spamPlugin' => [
-                'text' => $captcha->createPluginText(),
-                'field' => $captcha->createPluginInput()
-            ],
-            'privateCheckbox' => new \fpcm\model\templates\twigField(
-                'newcomment[private]',
-            ),
-            'privacyComfirmation' => new \fpcm\model\templates\twigField(
-                'newcomment[privacy]',
-                (int) $privacy
-            ),
-            'submitButton' => new \fpcm\model\templates\twigField(
-                'sendComment'
-            ),
-            'resetButton' => new \fpcm\model\templates\twigField(
-                'resetComment'
-            )
-        ];
-
-        return true;
-    }
-
-    /**
      * Mentions parsen
      * @param string $content
      * @return void

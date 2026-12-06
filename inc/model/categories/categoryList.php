@@ -138,17 +138,24 @@ class categoryList extends \fpcm\model\abstracts\tablelist {
      * @param \fpcm\model\articles\article $article
      * @return array
      */
-    public function assignPublic(\fpcm\model\articles\article $article)
+    public function assignPublic(\fpcm\model\articles\article $article) : array
     {
         if (!count($this->data)) {
             $this->data = $this->getCategoriesAll();
         }
 
+        $twig = $this->config->system_twig;
+        
         $result = [];
         foreach ($article->getCategories() as $categoryId) {
 
             $category = isset($this->data[$categoryId]) ? $this->data[$categoryId] : false;
             if (!$category) {
+                continue;
+            }
+            
+            if ($twig) {
+                $result[$category->getName()] = $category->getIconPath();
                 continue;
             }
 

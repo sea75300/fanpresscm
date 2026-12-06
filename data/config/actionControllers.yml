@@ -16,6 +16,7 @@ system/import: action/system/data/import
 templates/templates: action/templates/templates
 templates/templates2: action/templates/templates_new
 templates/preview: action/templates/preview
+templates/preview2: action/templates/preview2
 templates/templateedit: action/templates/articleTemplateEditor
 templates/editor: action/templates/editor
 users/add: action/users/user/add

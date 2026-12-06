@@ -882,6 +882,7 @@ $lang = array (
   'SYSTEM_STATS_UPLOAD_SIZE' => 'Upload folder size',
   'SYSTEM_STATS_USERS' => 'Users (thereof active)',
   'SYSTEM_UPDATE' => '{{icon="sync"}} Available updates',
+  'TEMPLATES_ERROR_LOGIN' => 'The template manager could not be loaded due to invalid request data.',
   'TEMPLATES_FOLDER_ARTICLES' => 'Artikel',
   'TEMPLATES_FOLDER_COMMENTS' => 'Kommentare',
   'TEMPLATES_FOLDER_COMMON' => 'Common',

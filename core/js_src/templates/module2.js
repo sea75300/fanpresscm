@@ -137,13 +137,7 @@ fpcm.templates = {
                     icon: "save",
                     primary: true,
                     disabled: _ev.currentTarget.dataset.editable == '0',
-                    click: function(_ui, _btn) {
-                        fpcm.templates._saveTemplate(
-                            _btn.dataset.hash,
-                            _btn.dataset.parent,
-                            _btn.parentElement.parentElement.querySelector('iframe').contentWindow.fpcm.editor_ace.getValue()
-                        );
-                    },
+                    click: fpcm.templates._saveTemplate,
                     data: {
                         hash: _ev.currentTarget.dataset.hash,
                         parent: _ev.currentTarget.dataset.parent
@@ -152,20 +146,24 @@ fpcm.templates = {
                 {
                     text: 'GLOBAL_PREVIEW',
                     icon: "eye",
-                    click: fpcm.templates._showPreview
+                    disabled: _ev.currentTarget.dataset.editable == '0',
+                    click: fpcm.templates._showPreview,
+                    data: {
+                        hash: _ev.currentTarget.dataset.hash,
+                        parent: _ev.currentTarget.dataset.parent
+                    }
                 }
             ]
         });
 
     },
 
-    _saveTemplate: function(_hash, _parent, _value) {
-
+    _saveTemplate: function(_ui, _btn) {
         fpcm.ajax.post('templates/save2', {
             data: {
-                hash: _hash,
-                parent: _parent,
-                content: _value
+                hash: _btn.dataset.hash,
+                parent: _btn.dataset.parent,
+                content: _btn.parentElement.parentElement.querySelector('iframe').contentWindow.fpcm.editor_ace.getValue()
             },
             execDone: function (_result) {
                 fpcm.ui_tabs.show('#fpcm-tabs-templates', fpcm.ui_tabs.getActiveTab());
@@ -182,7 +180,7 @@ fpcm.templates = {
             clickYes: function () {
                 fpcm.ajax.post('templates/delete', {
                     data: {
-                        hash: _hash,
+                        hash: _hash
                     },
                     execDone: function () {
                         fpcm.ui_tabs.show('#fpcm-tabs-templates', 1);
@@ -193,37 +191,30 @@ fpcm.templates = {
     },
 
 
-    _showPreview: function(_ev) {
+    _showPreview: function(_ui, _btn) {
 
+        fpcm.templates._saveCss();
 
-
-        /*fpcm.ajax.post('templates/savetemp', {
+        fpcm.ajax.post('templates/preview2', {
             quiet: true,
             data: {
-                content: fpcm.editor_ace.getValue(),
-                tplid  : fpcm.templates._tplId
+                hash: _btn.dataset.hash,
+                parent: _btn.dataset.parent,
+                content: _btn.parentElement.parentElement.querySelector('iframe').contentWindow.fpcm.editor_ace.getValue(),
+                style: fpcm.templates._cssFilePath,
+                fn: 'save'
             },
-            execDone: function() {
+            execDone: function(_result) {
+                
+                debugger;
+                
                 fpcm.ui_dialogs.create({
                     id: 'templatepreview-layer',
                     closeButton: true,
-                    url: fpcm.vars.actionPath + 'templates/preview&tid=' + fpcm.templates._tplId,
-                    dlOnOpenAfter: (_ui) => {
-
-                        let _head = _ui.children.item(0).querySelector('iframe').contentDocument.head;
-
-                        let _link = document.createElement('link');
-                        _link.type = 'text/css';
-                        _link.rel = 'stylesheet';
-                        _link.href = document.getElementById('css-file-' + fpcm.templates._tplId).value;
-
-                        fpcm.templates._saveCss();
-
-                        _head.appendChild(_link);
-                    }
+                    url: `${fpcm.vars.actionPath}templates/preview2&fn=show&dest=${_result}`
                 });
             }
-        });*/
+        });
 
     },
 
