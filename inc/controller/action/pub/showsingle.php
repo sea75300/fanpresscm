@@ -237,7 +237,7 @@ class showsingle extends \fpcm\controller\abstracts\pubController {
                     ]
                 ],
                 [
-                    'commentsCount' => $this->commentCount
+                    \fpcm\model\templates\variables::commentsCount->value => $this->commentCount
                 ]
             )
         );

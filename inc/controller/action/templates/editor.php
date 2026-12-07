@@ -43,7 +43,7 @@ extends \fpcm\controller\abstracts\controller
     {
         $this->hash = $this->request->fromGET('hash');
         $this->parent = $this->request->fromGET('parent');
-        if (!$this->hash || !$this->parent || !$this->validateParent($this->parent)) {
+        if (!$this->hash || !$this->parent || !$this->validateParent()) {
             $this->view = new \fpcm\view\error('TEMPLATES_ERROR_LOGIN');
             return false;
         }
@@ -128,21 +128,8 @@ extends \fpcm\controller\abstracts\controller
             return;
         }
 
-        $filename = $this->file->getFilename();
-
-        $isOverview = str_ends_with($filename, \fpcm\model\templates\variables::extTplOverview->value);
-
-        $isForm = str_starts_with($filename, \fpcm\model\templates\variables::form->value) || str_ends_with($filename, \fpcm\model\templates\variables::form->value);
-
-        $tpl = match (true) {
-            !$isOverview && $this->parent === \fpcm\model\templates\variables::articles->value => new \fpcm\model\templates\pub\articles\single,
-            $isOverview && $this->parent === \fpcm\model\templates\variables::articles->value => new \fpcm\model\templates\pub\articles\overview,
-            $isOverview && $this->parent === \fpcm\model\templates\variables::comments->value => new \fpcm\model\templates\pub\comments\overview,
-            $isForm && $this->parent === \fpcm\model\templates\variables::comments->value => new \fpcm\model\templates\pub\comments\form,
-            default => new \fpcm\model\templates\twig()
-        };
-
-        if (!$tpl instanceof \fpcm\model\templates\twig) {
+        $tpl = $this->getTemplateObject($this->file->getFilename());
+        if ($tpl === null) {
             return;
         }
 
@@ -177,7 +164,6 @@ extends \fpcm\controller\abstracts\controller
             ksort($vars, SORT_NATURAL);
         }
 
-
         $listVar = $this->language->translate('TEMPLATE_EDITOR_VARS_ARRAY');
 
         foreach ($vars as $var => $value) {
@@ -197,7 +183,7 @@ extends \fpcm\controller\abstracts\controller
                     !trim($value) => $this->language->translate('TEMPLATE_EDITOR_VARIABLE_' . strtoupper(str_replace('.', '_', $subParent))),
                     default => $value,
                 };
-                
+
                 $subParent .= '.';
 
                 if ($descr !== null) {

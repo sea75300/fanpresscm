@@ -72,19 +72,54 @@ trait editor {
     }
 
     /**
+     * Get template object
+     * @param string $filename
+     * @return mixed
+     */
+    protected function getTemplateObject(string $filename) : mixed
+    {
+
+        $isForm = str_starts_with($filename, \fpcm\model\templates\variables::form->value) || str_ends_with($filename, \fpcm\model\templates\variables::form->value);
+        
+        $isOverview = str_ends_with($filename, \fpcm\model\templates\variables::extTplOverview->value);
+
+        $tpl = match (true) {
+            !$isOverview && $this->parent === \fpcm\model\templates\variables::articles->value => new \fpcm\model\templates\pub\articles\single,
+            $isOverview && $this->parent === \fpcm\model\templates\variables::articles->value => new \fpcm\model\templates\pub\articles\overview,
+            $isOverview && $this->parent === \fpcm\model\templates\variables::comments->value => new \fpcm\model\templates\pub\comments\overview,
+            $isForm && $this->parent === \fpcm\model\templates\variables::comments->value => new \fpcm\model\templates\pub\comments\form,
+            default => new \fpcm\model\templates\twig()
+        };
+
+        if (!$tpl instanceof \fpcm\model\templates\twig) {
+            return null;
+        }
+        
+        return $tpl;
+    }
+
+    /**
      * Check parent for valid value
      * @param string $parent
      * @return bool
      */
-    private function validateParent(string $parent) : bool
+    private function validateParent() : bool
     {
-
         $whitelist = [
             \fpcm\model\templates\variables::articles->value,
             \fpcm\model\templates\variables::comments->value,
             \fpcm\model\templates\variables::common->value
         ];
 
-        return in_array($parent, $whitelist);
+        return in_array($this->parent, $whitelist);
+    }
+
+    /**
+     * Get file option hash
+     * @return string
+     */
+    protected function getFileOptionName() : string
+    {
+        return \fpcm\model\templates\variables::template->value . '/' . \fpcm\classes\tools::getHash($this->parent . $this->hash);
     }
 }

@@ -26,6 +26,10 @@ class templates extends \fpcm\model\abstracts\staticModel {
         $this->basePath = \fpcm\classes\dirs::getDataDirPath(\fpcm\classes\dirs::DATA_STYLES);
     }
 
+    /**
+     * Get pattern string
+     * @return string
+     */
     private function getPattern() : string
     {
         return '/*/*.html' . ($this->config->system_twig ? '.twig' : '');

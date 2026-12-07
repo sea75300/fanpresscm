@@ -195,18 +195,19 @@ fpcm.templates = {
 
         fpcm.templates._saveCss();
 
-        fpcm.ajax.post('templates/preview2', {
+        fpcm.ajax.post('templates/savePreview2', {
             quiet: true,
             data: {
                 hash: _btn.dataset.hash,
                 parent: _btn.dataset.parent,
                 content: _btn.parentElement.parentElement.querySelector('iframe').contentWindow.fpcm.editor_ace.getValue(),
-                style: fpcm.templates._cssFilePath,
-                fn: 'save'
+                style: fpcm.templates._cssFilePath
             },
             execDone: function(_result) {
                 
-                debugger;
+                if (!_result) {
+                    return false;
+                }
                 
                 fpcm.ui_dialogs.create({
                     id: 'templatepreview-layer',

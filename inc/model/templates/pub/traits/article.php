@@ -65,9 +65,6 @@ trait article {
                 ]
             );
         }
-
-        
-        fpcmLogSystem($categories);
         
         return [
             'id' => $article->getId(),

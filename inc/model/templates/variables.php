@@ -29,6 +29,8 @@ enum variables: string {
     case pager = 'pager_settings';
     
     case commentsActive = 'commentsActive';
+    
+    case commentsCount = 'commentsCount';
 
     case form = 'form';
 
@@ -37,5 +39,7 @@ enum variables: string {
     case drafts = 'drafts';
     
     case extTplOverview = 's.html.twig';
+
+    case template = 'template';
 
 }

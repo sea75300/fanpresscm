@@ -106,9 +106,29 @@ class single extends \fpcm\model\templates\twig
             $current,
             $current,
             (new \fpcm\model\categories\categoryList)->assignPublic($article),
-            mt_rand(0, 10)
+            2
         );
-        
+
+
+        if (!$this->editor) {
+            $this->setScriptVars(
+                new \fpcm\model\templates\scriptVars(
+                    [
+                        \fpcm\model\templates\scriptVars::UI_VAR_LANG => [
+                            'PUBLIC_SHARE_LIKE',
+                            'AJAX_RESPONSE_ERROR',
+                            'GLOBAL_PLEASEWAIT',
+                            'PUBLIC_SHARE_LIKE',
+                            'AJAX_RESPONSE_ERROR'
+                        ]
+                    ],
+                    [
+                    \fpcm\model\templates\variables::commentsCount->value => 2
+                    ]
+                )
+            );
+        }
+
         return $this->onBeforeRender();
     }
 

@@ -33,45 +33,63 @@ class preview2 extends \fpcm\controller\abstracts\controller
      */
     public function process()
     {
-        $fn = $this->request->fromGET('fn');
-        if (!$fn) {
+        /*$this->hash = $this->request->fromPOST('hash');
+        $this->parent = $this->request->fromPOST('parent');
+        if (!$this->hash || !$this->parent || !$this->validateParent()) {
             $this->view = new \fpcm\view\error('TEMPLATES_ERROR_LOGIN');
             return false;
         }
-        
-        
-        $fnStr = 'on' . ucfirst($fn);
-        if (!method_exists($this, $fnStr)) {
-            $this->view = new \fpcm\view\error('TEMPLATES_ERROR_LOGIN');
-            return false;
-        }
-        
-        
-        
 
-    }
-    
-    private function onSave()
-    {
-        $hash = $this->request->fromPOST('hash');
-        $parent = $this->request->fromPOST('parent');
-        if (!$hash || !$parent || !$this->validateParent($parent)) {
+        $this->file = (new \fpcm\model\templates\pub\templates())->getByHash($this->hash);
+
+        if (!$this->file instanceof \fpcm\model\templates\pub\file) {
             $this->view = new \fpcm\view\error('TEMPLATES_ERROR_LOGIN');
             return false;
         }
-        
-        $content = $this->request->fromPOST('hash');
-        $style = $this->request->fromPOST('hash');
-        
-        
-        /*$hash = \fpcm\classes\tools::getHash($this->hash)
-        
-        $temp = new \fpcm\model\files\tempfile($filename);/
-         * 
-         * return true;
+
+        if (!$this->file->isReadable()) {
+            $this->view = new \fpcm\view\error('TEMPLATES_ERROR_LOGIN');
+            return false;
+        }
+
+        $template = $this->getTemplateObject($this->file->getFilename());
+        $template->asExample();
+
+
+
+        define('FPCM_MODE_PUBVIEW', true);
+
+        $this->view->assign('isArchive', false);
+        $this->view->assign('showToolbars', false);
+        $this->view->assign('hideDebug', true);
+        $this->view->assign('systemMode', 1);
+        $this->view->showHeaderFooter(\fpcm\view\view::INCLUDE_HEADER_SIMPLE);
+
+        $cssfiles = [];
+
+        $jsfiles = [
+            \fpcm\components\components::getjQuery(),
+            \fpcm\model\pubtemplates\template::getPublicJavascript(true)
+        ];
+
+        $evJs = $this->events->trigger('pub\addJsFiles', $jsfiles);
+        if (!$evJs->getSuccessed() || !$evJs->getContinue()) {
+            trigger_error(sprintf("Event pub\addJsFiles failed. Returned success = %s, continue = %s", $evJs->getSuccessed(), $evJs->getContinue()));
+            return;
+        }
+
+        $evCss = $this->events->trigger('pub\addCssFiles', $cssfiles);
+        if (!$evCss->getSuccessed() || !$evCss->getContinue()) {
+            trigger_error(sprintf("Event pub\addCssFiles failed. Returned success = %s, continue = %s", $evCss->getSuccessed(), $evCss->getContinue()));
+            return;
+        }
+
+        $this->view->overrideJsFiles($evJs->getData());
+        $this->view->overrideCssFiles($evCss->getData());
+
+        $this->view->render();
          */
-        
-        
     }
+
 
 }
