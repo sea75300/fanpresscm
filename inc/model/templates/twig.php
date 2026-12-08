@@ -131,21 +131,7 @@ class twig
     {
         $this->template = $template;
         $this->base = \fpcm\classes\dirs::getDataDirPath(\fpcm\classes\dirs::DATA_STYLES);
-        $this->paths = ['articles', 'comments', 'common'];
-        $this->variables = $variables;
-        return true;
-    }
-    
-    /**
-     * Load system template
-     * @param string $path
-     * @return bool
-     */
-    final public function fromPreviews(string $template, array $variables = []) : bool
-    {
-        $this->template = $template;
-        $this->base = \fpcm\classes\dirs::getDataDirPath(\fpcm\classes\dirs::DATA_PROFILES);
-        $this->paths = ['articles', 'comments', 'common'];
+        $this->paths = ['articles', 'comments', 'common', 'temp'];
         $this->variables = $variables;
         return true;
     }

@@ -28,44 +28,54 @@ class preview2 extends \fpcm\controller\abstracts\controller
     }
 
     /**
+     * View path
+     * @return string
+     */
+    #[\Override]
+    protected function getViewPath(): string
+    {
+        return 'templates/preview';
+    }
+    
+    /**
      * Controller-Processing
      * @return void
      */
     public function process()
-    {
-        /*$this->hash = $this->request->fromPOST('hash');
-        $this->parent = $this->request->fromPOST('parent');
+    {        
+        define('FPCM_MODE_PUBVIEW', true);
+        
+        $this->hash = $this->request->fromGET('hash');
+        $this->parent = $this->request->fromGET('parent');
         if (!$this->hash || !$this->parent || !$this->validateParent()) {
             $this->view = new \fpcm\view\error('TEMPLATES_ERROR_LOGIN');
             return false;
         }
 
-        $this->file = (new \fpcm\model\templates\pub\templates())->getByHash($this->hash);
+        $name = $this->getTempName();
+        $opt = (new \fpcm\model\files\userFileOption(\fpcm\model\templates\variables::template->value . '/' . $name))->read();
 
-        if (!$this->file instanceof \fpcm\model\templates\pub\file) {
+        if (!$opt->hash || !$opt->file) {
             $this->view = new \fpcm\view\error('TEMPLATES_ERROR_LOGIN');
             return false;
-        }
+        }        
+     
+        
+        $this->file = (new \fpcm\model\templates\pub\templates())->getByHash($opt->hash, true);
+        
+        /* @var $tpl \fpcm\model\templates\twig */
+        $tpl = $this->getTemplateObject($this->file->getFilename());
+        $tpl->fromSystemTemplate(basename($opt->file));
+        $tpl->asExample();
 
-        if (!$this->file->isReadable()) {
-            $this->view = new \fpcm\view\error('TEMPLATES_ERROR_LOGIN');
-            return false;
-        }
+        $this->view->assign('code', $tpl->render());
 
-        $template = $this->getTemplateObject($this->file->getFilename());
-        $template->asExample();
-
-
-
-        define('FPCM_MODE_PUBVIEW', true);
-
-        $this->view->assign('isArchive', false);
-        $this->view->assign('showToolbars', false);
-        $this->view->assign('hideDebug', true);
-        $this->view->assign('systemMode', 1);
-        $this->view->showHeaderFooter(\fpcm\view\view::INCLUDE_HEADER_SIMPLE);
+        $this->view->showHeaderFooter(\fpcm\view\view::INCLUDE_HEADER_NONE);
 
         $cssfiles = [];
+        if (!empty($opt->style)) {
+            $cssfiles[] = $opt->style;
+        }
 
         $jsfiles = [
             \fpcm\components\components::getjQuery(),
@@ -88,7 +98,6 @@ class preview2 extends \fpcm\controller\abstracts\controller
         $this->view->overrideCssFiles($evCss->getData());
 
         $this->view->render();
-         */
     }
 
 

@@ -106,9 +106,8 @@ class single extends \fpcm\model\templates\twig
             $current,
             $current,
             (new \fpcm\model\categories\categoryList)->assignPublic($article),
-            2
+            0
         );
-
 
         if (!$this->editor) {
             $this->setScriptVars(
@@ -123,12 +122,14 @@ class single extends \fpcm\model\templates\twig
                         ]
                     ],
                     [
-                    \fpcm\model\templates\variables::commentsCount->value => 2
+                        \fpcm\model\templates\variables::commentsCount->value => 0
                     ]
                 )
             );
-        }
 
+            $this->assignCommentToForm($article, $this->getComment1(), \fpcm\components\components::getChatptchaProvider());
+        }
+        
         return $this->onBeforeRender();
     }
 

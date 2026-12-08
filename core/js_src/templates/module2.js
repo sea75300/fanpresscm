@@ -123,6 +123,31 @@ fpcm.templates = {
 
         _ev.preventDefault();
 
+        let _buttons = [];
+        _buttons.push({
+            text: 'GLOBAL_SAVE',
+            icon: "save",
+            primary: true,
+            disabled: _ev.currentTarget.dataset.editable == '0',
+            click: fpcm.templates._saveTemplate,
+            data: {
+                hash: _ev.currentTarget.dataset.hash,
+                parent: _ev.currentTarget.dataset.parent
+            }
+        });
+        
+        if (_ev.currentTarget.dataset.editable != '0' && _ev.currentTarget.dataset.parent !== 'common') {
+            _buttons.push({
+                text: 'GLOBAL_PREVIEW',
+                icon: "eye",
+                click: fpcm.templates._showPreview,
+                data: {
+                    hash: _ev.currentTarget.dataset.hash,
+                    parent: _ev.currentTarget.dataset.parent
+                }
+            });
+        }
+
         fpcm.ui_dialogs.create({
             id: 'template-editor',
             title: fpcm.ui.translate('TEMPLATE_HL_DRAFTS_EDIT') + ' - ' + _ev.currentTarget.dataset.name,
@@ -131,29 +156,7 @@ fpcm.templates = {
                 icon: 'file-code'
             },
             closeButton: true,
-            dlButtons : [
-                {
-                    text: 'GLOBAL_SAVE',
-                    icon: "save",
-                    primary: true,
-                    disabled: _ev.currentTarget.dataset.editable == '0',
-                    click: fpcm.templates._saveTemplate,
-                    data: {
-                        hash: _ev.currentTarget.dataset.hash,
-                        parent: _ev.currentTarget.dataset.parent
-                    }
-                },
-                {
-                    text: 'GLOBAL_PREVIEW',
-                    icon: "eye",
-                    disabled: _ev.currentTarget.dataset.editable == '0',
-                    click: fpcm.templates._showPreview,
-                    data: {
-                        hash: _ev.currentTarget.dataset.hash,
-                        parent: _ev.currentTarget.dataset.parent
-                    }
-                }
-            ]
+            dlButtons: _buttons
         });
 
     },
@@ -192,51 +195,28 @@ fpcm.templates = {
 
 
     _showPreview: function(_ui, _btn) {
-
-        fpcm.templates._saveCss();
-
         fpcm.ajax.post('templates/savePreview2', {
             quiet: true,
             data: {
                 hash: _btn.dataset.hash,
                 parent: _btn.dataset.parent,
                 content: _btn.parentElement.parentElement.querySelector('iframe').contentWindow.fpcm.editor_ace.getValue(),
-                style: fpcm.templates._cssFilePath
+                style: _btn.parentElement.parentElement.querySelector('iframe').contentDocument.getElementById('css-file').value
             },
             execDone: function(_result) {
-                
+
                 if (!_result) {
                     return false;
                 }
-                
+
                 fpcm.ui_dialogs.create({
                     id: 'templatepreview-layer',
                     closeButton: true,
-                    url: `${fpcm.vars.actionPath}templates/preview2&fn=show&dest=${_result}`
+                    url: `${fpcm.vars.actionPath}templates/preview2&parent=${_btn.dataset.parent}&hash=${_btn.dataset.hash}`
                 });
             }
         });
 
-    },
-
-    _saveCss: function() {
-
-        let _cff = document.getElementById('css-file-');
-        if (!_cff) {
-            return false;
-        }
-
-        fpcm.templates._cssFilePath = _cff.value;
-
-    },
-
-    _restoreCss: function () {
-
-        if (!fpcm.templates._cssFilePath) {
-            return;
-        }
-
-        document.getElementById('css-file').value = fpcm.templates._cssFilePath;
     },
 
     _addButtons: function (_row, _file, _showDelete) {

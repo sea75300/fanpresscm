@@ -63,11 +63,12 @@ class templates extends \fpcm\model\abstracts\staticModel {
     /**
      * Get filename by hash
      * @param string $hash
+     * @param bool $temp
      * @return file|null
      */
-    public function getByHash(string $hash) : ?file
+    public function getByHash(string $hash, bool $temp = false) : ?file
     {
-        $files = $this->query();
+        $files = $this->query($temp);
 
         $return = array_find($files, function ($path) use ($hash) {
             return hash_equals(
@@ -82,12 +83,13 @@ class templates extends \fpcm\model\abstracts\staticModel {
         
         return new file($return);
     }
-
+    
     /**
      * Query files
+     * @param bool $temp
      * @return array
      */
-    private function query() : array
+    private function query(bool $temp = false) : array
     {
         $pattern = $this->getPattern();
         $files = glob($this->basePath . $pattern);
@@ -95,6 +97,10 @@ class templates extends \fpcm\model\abstracts\staticModel {
             return [];
         }
 
-        return $files;
+        if ($temp) {            
+            return $files;
+        }
+        
+        return array_filter($files, fn($path) => !str_contains($path, 'temp/'));
     }
 }

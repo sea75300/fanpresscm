@@ -19,7 +19,8 @@ class overview extends \fpcm\model\templates\twig
 {
 
     use \fpcm\model\traits\shareLinks,
-        \fpcm\model\templates\pub\traits\article;
+        \fpcm\model\templates\pub\traits\article,
+        \fpcm\model\templates\pub\traits\examples;
 
     /**
      * vars within this template
@@ -137,8 +138,67 @@ class overview extends \fpcm\model\templates\twig
                 return $result;
             }
         ));
-        
+
         return true;
+    }
+
+    /**
+     * Init example
+     * @return bool
+     */
+    #[\Override]
+    public function asExample(): bool {
+
+        $current = \fpcm\model\system\session::getInstance()->getCurrentUser();
+        $article1 = $this->getArticle1();
+
+        $this->assignArticle(
+            $article1,
+            $current,
+            $current,
+            (new \fpcm\model\categories\categoryList)->assignPublic($article1),
+            0
+        );
+
+        $this->setPager(
+            2,
+            $this->getConfig()->articles_limit,
+            1,
+            $this->getConfig()->articles_archive_show,
+            'fpcm/list'
+        );        
+        
+        if (!$this->editor) {
+
+            $article2 = $this->getArticle1();
+
+            $this->assignArticle(
+                $article2,
+                $current,
+                $current,
+                (new \fpcm\model\categories\categoryList)->assignPublic($article2),
+                0
+            );
+
+            $this->setScriptVars(
+                new \fpcm\model\templates\scriptVars(
+                    [
+                        \fpcm\model\templates\scriptVars::UI_VAR_LANG => [
+                            'PUBLIC_SHARE_LIKE',
+                            'AJAX_RESPONSE_ERROR',
+                            'GLOBAL_PLEASEWAIT',
+                            'PUBLIC_SHARE_LIKE',
+                            'AJAX_RESPONSE_ERROR'
+                        ]
+                    ],
+                    [
+                        \fpcm\model\templates\variables::commentsCount->value => 0
+                    ]
+                )
+            );
+        }
+
+        return $this->onBeforeRender();
     }
 
 }

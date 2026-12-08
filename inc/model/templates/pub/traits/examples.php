@@ -75,4 +75,25 @@ trait examples {
 
         return $article;
     }
+
+    final protected function getArticle2() : \fpcm\model\articles\article
+    {
+        $current = \fpcm\model\system\session::getInstance()->getCurrentUser();
+        $current->setUsrinfo('Consectetuer adipiscing elit, sed diam nonummy nibh.');
+
+        $article = new \fpcm\model\articles\article();
+        $article->setTitle('Lorem ipsum dolor sit amet, consetetur sadipscing elitr!');
+        $article->setContent('Duis autem vel eum iriure dolor in hendrerit in vulputate velit esse molestie consequat, vel illum dolore eu feugiat nulla facilisis at vero eros et accumsan et iusto odio dignissim qui blandit praesent luptatum zzril delenit augue duis dolore te feugait nulla facilisi.<!--- Page Break --->Lorem ipsum dolor sit amet, consectetuer adipiscing elit, sed diam nonummy nibh euismod tincidunt ut laoreet dolore magna aliquam erat volutpat.');
+        $article->setPinned(0);
+        $article->setSources((new \fpcm\model\http\request)->getHost());
+        $article->setCategories([1,2]);
+        $article->setCreateuser($current->getId());
+        $article->setCreatetime(time() - 900);
+        $article->setChangeuser($current->getId());
+        $article->setChangetime(time() - 450);
+        $article->setId(1);
+        $article->setImagepath(\fpcm\classes\dirs::getCoreUrl(\fpcm\classes\dirs::CORE_THEME, 'logo.svg'));
+
+        return $article;
+    }
 }

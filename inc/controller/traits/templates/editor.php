@@ -108,7 +108,8 @@ trait editor {
         $whitelist = [
             \fpcm\model\templates\variables::articles->value,
             \fpcm\model\templates\variables::comments->value,
-            \fpcm\model\templates\variables::common->value
+            \fpcm\model\templates\variables::common->value,
+            \fpcm\model\templates\variables::drafts->value            
         ];
 
         return in_array($this->parent, $whitelist);
@@ -118,8 +119,8 @@ trait editor {
      * Get file option hash
      * @return string
      */
-    protected function getFileOptionName() : string
+    protected function getTempName() : string
     {
-        return \fpcm\model\templates\variables::template->value . '/' . \fpcm\classes\tools::getHash($this->parent . $this->hash);
+        return \fpcm\classes\tools::getHash($this->parent . $this->hash) . '.html.twig';
     }
 }

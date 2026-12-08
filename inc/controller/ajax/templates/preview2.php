@@ -27,24 +27,38 @@ class preview2 extends \fpcm\controller\abstracts\ajaxController
         $this->hash = $this->request->fromPOST('hash');
         $this->parent = $this->request->fromPOST('parent');
         if (!$this->hash || !$this->parent || !$this->validateParent()) {
-            $this->view = new \fpcm\view\error('TEMPLATES_ERROR_LOGIN');
+            $this->response->setCode(501)->setReturnData(0)->fetch();
             return false;
         }
-        
-        $content = $this->request->fromPOST('content');
+
+        $content = $this->request->fromPOST('content', []);
         $style = $this->request->fromPOST('style');
 
-        $name = $this->getFileOptionName();
-        
-        $opt = new \fpcm\model\files\userFileOption($name);
-        $result = $opt->write((new \fpcm\model\templates\pub\preview())->setContent($content, $style));
-        
-        if (!$result) {
-            $this->response->setCode(404)->fetch();
+        $name = $this->getTempName();
+
+        $path = \fpcm\classes\dirs::getDataDirPath(\fpcm\classes\dirs::DATA_STYLES, 'temp'. DIRECTORY_SEPARATOR . $name);
+        if (!\fpcm\model\files\ops::isValidDataFolder($path, \fpcm\classes\dirs::DATA_STYLES)) {
+            $this->response->setCode(501)->setReturnData(0)->fetch();
+            return false;
+        }
+
+        if (!file_put_contents($path, $content)) {
+            $this->response->setCode(501)->setReturnData(0)->fetch();
             return false;
         }
         
-        $this->response->setReturnData($name)->fetch();
+        $data = [
+            'hash' => $this->hash,
+            'style' => $style ?? '',
+            'file' => $path
+        ];
+        
+        if (!(new \fpcm\model\files\userFileOption(\fpcm\model\templates\variables::template->value . '/' . $name))->write($data)) {
+            $this->response->setCode(501)->setReturnData(0)->fetch();
+            return false;
+        }
+
+        $this->response->setReturnData('1')->fetch();
         return true;
     }
 
