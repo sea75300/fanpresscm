@@ -145,11 +145,12 @@ extends \fpcm\controller\abstracts\controller
             $functions[$fn] = $this->language->translate('TEMPLATE_EDITOR_FUNCTION_' . strtoupper($fn));
         }
 
-        $this->preparevars('globals', $tpl->getGlobals(), \fpcm\model\templates\variables::prefix->value . '.');
         $this->preparevars('template', $tpl->getVariables());
+        $this->preparevars('globals', $tpl->getGlobals(), \fpcm\model\templates\variables::prefix->value . '.');
         $this->preparevars('functions', $functions);
 
         $this->view->assign('variables', $this->vars);
+        $this->view->assign('isOpen', 'template');
 
     }
 

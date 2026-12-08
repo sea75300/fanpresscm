@@ -18,7 +18,7 @@
                         </button>
                     </h4>
 
-                    <div id="fpcm-id-template-<?php print $type; ?>" class="accordion-collapse collapse" data-bs-parent="#fpcm-id-template-variables">
+                    <div id="fpcm-id-template-<?php print $type; ?>" class="accordion-collapse collapse<?php if ($isOpen === $type) : ?> show<?php endif; ?>" data-bs-parent="#fpcm-id-template-variables">
                         <div class="list-group">
                             <?php foreach ($vars as $var) : ?>
                                 <a 
