@@ -133,7 +133,8 @@ fpcm.templates = {
             }
         });
 
-        if (_ev.currentTarget.dataset.editable != '0' && _ev.currentTarget.dataset.parent !== 'common') {
+        let _showPreview = _ev.currentTarget.dataset.parent !== 'common' && _ev.currentTarget.dataset.parent !== 'drafts';
+        if (_ev.currentTarget.dataset.editable != '0' && _showPreview) {
             _buttons.push({
                 text: 'GLOBAL_PREVIEW',
                 icon: "eye",
