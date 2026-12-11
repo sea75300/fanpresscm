@@ -36,15 +36,15 @@ class preview2 extends \fpcm\controller\abstracts\controller
     {
         return 'templates/preview';
     }
-    
+
     /**
      * Controller-Processing
      * @return void
      */
     public function process()
-    {        
+    {
         define('FPCM_MODE_PUBVIEW', true);
-        
+
         $this->hash = $this->request->fromGET('hash');
         $this->parent = $this->request->fromGET('parent');
         if (!$this->hash || !$this->parent || !$this->validateParent()) {
@@ -52,20 +52,17 @@ class preview2 extends \fpcm\controller\abstracts\controller
             return false;
         }
 
-        $name = $this->getTempName();
-        $opt = (new \fpcm\model\files\userFileOption(\fpcm\model\templates\variables::template->value . '/' . $name))->read();
-
-        if (!$opt->hash || !$opt->file) {
+        $opt = new \fpcm\model\templates\pub\preview($this->hash, $this->getTempName());
+        if (!$opt->load() || !$opt->getFile()) {
             $this->view = new \fpcm\view\error('TEMPLATES_ERROR_LOGIN');
             return false;
-        }        
-     
-        
-        $this->file = (new \fpcm\model\templates\pub\templates())->getByHash($opt->hash, true);
-        
+        }
+
+        $this->file = (new \fpcm\model\templates\pub\templates())->getByHash($opt->getHash(), true);
+
         /* @var $tpl \fpcm\model\templates\twig */
         $tpl = $this->getTemplateObject($this->file->getFilename());
-        $tpl->fromSystemTemplate(basename($opt->file));
+        $tpl->fromSystemTemplate(basename($opt->getFile()));
         $tpl->asExample();
 
         $this->view->assign('code', $tpl->render());
@@ -73,8 +70,8 @@ class preview2 extends \fpcm\controller\abstracts\controller
         $this->view->showHeaderFooter(\fpcm\view\view::INCLUDE_HEADER_NONE);
 
         $cssfiles = [];
-        if (!empty($opt->style)) {
-            $cssfiles[] = $opt->style;
+        if ($opt->getStyle()) {
+            $cssfiles[] = $opt->getStyle();
         }
 
         $jsfiles = [

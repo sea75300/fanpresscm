@@ -80,7 +80,7 @@ trait editor {
     {
 
         $isForm = str_starts_with($filename, \fpcm\model\templates\variables::form->value) || str_ends_with($filename, \fpcm\model\templates\variables::form->value);
-        
+
         $isOverview = str_ends_with($filename, \fpcm\model\templates\variables::extTplOverview->value);
 
         $tpl = match (true) {
@@ -94,7 +94,7 @@ trait editor {
         if (!$tpl instanceof \fpcm\model\templates\twig) {
             return null;
         }
-        
+
         return $tpl;
     }
 
@@ -109,7 +109,7 @@ trait editor {
             \fpcm\model\templates\variables::articles->value,
             \fpcm\model\templates\variables::comments->value,
             \fpcm\model\templates\variables::common->value,
-            \fpcm\model\templates\variables::drafts->value            
+            \fpcm\model\templates\variables::drafts->value
         ];
 
         return in_array($this->parent, $whitelist);

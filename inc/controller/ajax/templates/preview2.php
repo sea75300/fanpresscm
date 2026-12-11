@@ -33,28 +33,16 @@ class preview2 extends \fpcm\controller\abstracts\ajaxController
 
         $content = $this->request->fromPOST('content', []);
         $style = $this->request->fromPOST('style');
-
         $name = $this->getTempName();
 
-        $path = \fpcm\classes\dirs::getDataDirPath(\fpcm\classes\dirs::DATA_STYLES, 'temp'. DIRECTORY_SEPARATOR . $name);
-        if (!\fpcm\model\files\ops::isValidDataFolder($path, \fpcm\classes\dirs::DATA_STYLES)) {
-            $this->response->setCode(501)->setReturnData(0)->fetch();
-            return false;
-        }
+        $opt = new \fpcm\model\templates\pub\preview(
+            $this->hash,
+            $name,
+            $style ?? ''
+        );
 
-        if (!file_put_contents($path, $content)) {
-            $this->response->setCode(501)->setReturnData(0)->fetch();
-            return false;
-        }
-        
-        $data = [
-            'hash' => $this->hash,
-            'style' => $style ?? '',
-            'file' => $path
-        ];
-        
-        if (!(new \fpcm\model\files\userFileOption(\fpcm\model\templates\variables::template->value . '/' . $name))->write($data)) {
-            $this->response->setCode(501)->setReturnData(0)->fetch();
+        if (!$opt->save() || !$opt->saveTempTemplate($content)) {
+            $this->response->setCode(501)->setReturnData('0')->fetch();
             return false;
         }
 
