@@ -56,8 +56,12 @@ class preview {
     ) {
         $this->hash = $hash;
         $this->name = $name;
-        $this->style = $style;
-        $this->file = \fpcm\classes\dirs::getDataDirPath(\fpcm\classes\dirs::DATA_STYLES, 'temp'. DIRECTORY_SEPARATOR . $name);
+        $this->style = filter_var($style, FILTER_SANITIZE_URL);
+    }
+
+    final public function cleanup()
+    {
+        $this->optInstance()->remove();
     }
 
     /**
@@ -66,7 +70,7 @@ class preview {
      */
     final public function load(): bool
     {
-        $data = (new \fpcm\model\files\userFileOption('templates' . DIRECTORY_SEPARATOR . $this->name))->read();
+        $data = $this->optInstance()->read();
         if ($data === null) {
             return false;
         }
@@ -82,8 +86,8 @@ class preview {
      */
     final public function save() : bool
     {
-        $opt = new \fpcm\model\files\userFileOption('templates' . DIRECTORY_SEPARATOR . $this->name);
-        return $opt->write($this->jsonSerialize());
+        $this->file = \fpcm\classes\dirs::getDataDirPath(\fpcm\classes\dirs::DATA_STYLES, 'temp'. DIRECTORY_SEPARATOR . $this->name);
+        return $this->optInstance()->write($this->jsonSerialize());
     }
 
     /**
@@ -93,7 +97,7 @@ class preview {
      */
     final public function saveTempTemplate(string $content) : bool
     {
-        if (!\fpcm\model\files\ops::isValidDataFolder($this->file, \fpcm\classes\dirs::DATA_STYLES)) {
+        if (!$this->file || !\fpcm\model\files\ops::isValidDataFolder($this->file, \fpcm\classes\dirs::DATA_STYLES)) {
             return false;
         }
 
@@ -112,7 +116,8 @@ class preview {
      * Hash value
      * @return string
      */
-    public function getHash(): string {
+    public function getHash(): string
+    {
         return $this->hash;
     }
 
@@ -138,5 +143,14 @@ class preview {
      */
     public function getFile(): string {
         return $this->file;
+    }
+
+    /**
+     * Init user file option
+     * @return \fpcm\model\files\userFileOption
+     */
+    private function optInstance() : \fpcm\model\files\userFileOption
+    {
+        return (new \fpcm\model\files\userFileOption('templates' . DIRECTORY_SEPARATOR . $this->name));
     }
 }

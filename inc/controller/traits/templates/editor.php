@@ -105,6 +105,10 @@ trait editor {
      */
     private function validateParent() : bool
     {
+        if (!$this->parent) {
+            return false;
+        }
+
         $whitelist = [
             \fpcm\model\templates\variables::articles->value,
             \fpcm\model\templates\variables::comments->value,
@@ -113,6 +117,19 @@ trait editor {
         ];
 
         return in_array($this->parent, $whitelist);
+    }
+
+    /**
+     * Validates hash value
+     * @return bool
+     */
+    private function validateHash() : bool
+    {
+        if (!$this->hash) {
+            return false;
+        }
+
+        return preg_match('/^[A-Fa-f0-9]{64}$/', $this->hash);
     }
 
     /**

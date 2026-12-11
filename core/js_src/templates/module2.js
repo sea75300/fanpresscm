@@ -7,9 +7,6 @@ if (fpcm === undefined) {
 
 fpcm.templates = {
 
-    _tplId: '',
-    _cssFilePath: '',
-
     init: function() {
 
         fpcm.ui_tabs.render('#fpcm-tabs-templates', {
@@ -135,7 +132,7 @@ fpcm.templates = {
                 parent: _ev.currentTarget.dataset.parent
             }
         });
-        
+
         if (_ev.currentTarget.dataset.editable != '0' && _ev.currentTarget.dataset.parent !== 'common') {
             _buttons.push({
                 text: 'GLOBAL_PREVIEW',
@@ -152,11 +149,25 @@ fpcm.templates = {
             id: 'template-editor',
             title: fpcm.ui.translate('TEMPLATE_HL_DRAFTS_EDIT') + ' - ' + _ev.currentTarget.dataset.name,
             url: _ev.currentTarget.dataset.url,
+            closeButton: true,
+            dlButtons: _buttons,
             icon: {
                 icon: 'file-code'
             },
-            closeButton: true,
-            dlButtons: _buttons
+            dlOnOpenAfter: (_ui) => {
+
+                let _savedStyle = localStorage.getItem('_previewStyle');
+                if (!_savedStyle) {
+                    return;
+                }
+
+                let _el = fpcm.templates._styleInput(_ui);
+                if (!_el) {
+                    return;
+                }
+
+                _el.value = _savedStyle;
+            }
         });
 
     },
@@ -168,7 +179,7 @@ fpcm.templates = {
                 parent: _btn.dataset.parent,
                 content: _btn.parentElement.parentElement.querySelector('iframe').contentWindow.fpcm.editor_ace.getValue()
             },
-            execDone: function (_result) {
+            execDone: (_result) => {
                 fpcm.ui_tabs.show('#fpcm-tabs-templates', fpcm.ui_tabs.getActiveTab());
                 fpcm.ui_dialogs.close('template-editor');
             }
@@ -180,7 +191,7 @@ fpcm.templates = {
         let _hash = _ev.currentTarget.dataset.hash;
 
         fpcm.ui_dialogs.confirm({
-            clickYes: function () {
+            clickYes: () =>  {
                 fpcm.ajax.post('templates/delete', {
                     data: {
                         hash: _hash
@@ -195,15 +206,26 @@ fpcm.templates = {
 
 
     _showPreview: function(_ui, _btn) {
+
+        let _el = fpcm.templates._styleInput(_btn.parentElement.parentElement);
+        if (!_el) {
+            return;
+        }
+
+        let _style = _el.value;
+        if (_style) {
+            localStorage.setItem('_previewStyle', _style);
+        }
+
         fpcm.ajax.post('templates/savePreview2', {
             quiet: true,
             data: {
                 hash: _btn.dataset.hash,
                 parent: _btn.dataset.parent,
                 content: _btn.parentElement.parentElement.querySelector('iframe').contentWindow.fpcm.editor_ace.getValue(),
-                style: _btn.parentElement.parentElement.querySelector('iframe').contentDocument.getElementById('css-file').value
+                style: _style
             },
-            execDone: function(_result) {
+            execDone: (_result) => {
 
                 if (!_result) {
                     return false;
@@ -251,6 +273,16 @@ fpcm.templates = {
         let _iconnTrash = new fpcm.ui.forms.icon('trash');
         _delete.appendChild(_iconnTrash.getAsDom());
         _row.appendChild(_delete);
+    },
+
+    _styleInput: function (_root) {
+
+        let _el = _root.querySelector('iframe').contentDocument.getElementById('css-file');
+        if (_el) {
+            return _el;
+        }
+
+        return null;
     }
 
 };
@@ -258,7 +290,7 @@ fpcm.templates = {
 fpcm.filemanager = {
 
     runFileIndexUpdate: function (_params) {
-        fpcm.ui_tabs.show('#fpcm-tabs-templates', 1);
+        return true;
     },
 
     getAcceptTypes: function ()

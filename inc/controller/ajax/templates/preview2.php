@@ -26,11 +26,16 @@ class preview2 extends \fpcm\controller\abstracts\ajaxController
     {
         $this->hash = $this->request->fromPOST('hash');
         $this->parent = $this->request->fromPOST('parent');
-        if (!$this->hash || !$this->parent || !$this->validateParent()) {
+        if (!$this->validateHash() || !$this->validateParent()) {
             $this->response->setCode(501)->setReturnData(0)->fetch();
             return false;
         }
 
+
+        if (!preg_match('/^[A-Fa-f0-9]{64}$/', $this->hash)) {
+            return false;
+        }        
+        
         $content = $this->request->fromPOST('content', []);
         $style = $this->request->fromPOST('style');
         $name = $this->getTempName();

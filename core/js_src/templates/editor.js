@@ -9,7 +9,6 @@ fpcm.template_editor = {
 
     init: function() {
 
-
         try {
 
             fpcm.editor_ace.create({
@@ -23,17 +22,23 @@ fpcm.template_editor = {
             fpcm.dom.bindClick('a[data-tag]', function(_ev, _ui) {
                 fpcm.editor_ace.initToInstance('{{ ' + _ui.dataset.tag, ' }}');
             });
-            
-            fpcm.templates._restoreCss();
+
+
+            if (fpcm.templates && fpcm.templates._restoreCss) {
+                fpcm.templates._restoreCss();
+            }
+
+            fpcm.dom.bindClick('#fpcm-id-css-clear', function (_ev, _el) {
+                document.getElementById('css-file').value = '';
+                localStorage.removeItem('_previewStyle');
+            });
+
 
         } catch (_e) {
             return false;
         }
 
         return true;
-
-
-
     }
 
 };

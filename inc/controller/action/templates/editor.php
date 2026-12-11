@@ -104,6 +104,7 @@ extends \fpcm\controller\abstracts\controller
         $this->view->addJsFiles($jsFiles);
         $this->view->setFormAction('templates/editor', ['hash' => $this->hash]);
         $this->view->assign('file', $this->file);
+        $this->view->assign('showStyle', $this->parent !== \fpcm\model\templates\variables::drafts->value);
 
         $this->view->addTabs('atedit', [
             (new \fpcm\view\helper\tabItem('art-editor'))

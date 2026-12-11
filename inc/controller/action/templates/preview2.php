@@ -47,7 +47,7 @@ class preview2 extends \fpcm\controller\abstracts\controller
 
         $this->hash = $this->request->fromGET('hash');
         $this->parent = $this->request->fromGET('parent');
-        if (!$this->hash || !$this->parent || !$this->validateParent()) {
+        if (!$this->validateHash() || !$this->validateParent()) {
             $this->view = new \fpcm\view\error('TEMPLATES_ERROR_LOGIN');
             return false;
         }
