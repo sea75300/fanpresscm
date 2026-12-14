@@ -30,9 +30,32 @@ class templates extends \fpcm\model\abstracts\staticModel {
      * Get pattern string
      * @return string
      */
-    private function getPattern() : string
+    private function getPattern(string $parent = '*') : string
     {
-        return '/*/*.html' . ($this->config->system_twig ? '.twig' : '');
+        return '/' . $parent . '/*.html' . ($this->config->system_twig ? '.twig' : '');
+    }
+
+    /**
+     * Fetch templates by folder
+     * @param string $parent
+     * @return array
+     */
+    public function getbyFolder(string $parent) : array
+    {
+        $files = glob($this->basePath . $this->getPattern($parent) );
+        if (!is_array($files) || !count($files)) {
+            return [];
+        }
+
+        $files = array_filter($files, fn($path) => !str_contains($path, 'temp/') && !str_contains($path, '_preview'));
+
+        $return = [];
+        foreach ($files as $file) {
+            $bn = basename($file);
+            $return[$bn] = $bn;
+        }
+        
+        return $return;
     }
 
     /**
@@ -59,7 +82,7 @@ class templates extends \fpcm\model\abstracts\staticModel {
 
         return $return;
     }
-    
+
     /**
      * Get filename by hash
      * @param string $hash
@@ -80,10 +103,10 @@ class templates extends \fpcm\model\abstracts\staticModel {
         if (!$return) {
             return null;
         }
-        
+
         return new file($return);
     }
-    
+
     /**
      * Query files
      * @param bool $temp
@@ -97,10 +120,10 @@ class templates extends \fpcm\model\abstracts\staticModel {
             return [];
         }
 
-        if ($temp) {            
+        if ($temp) {
             return $files;
         }
-        
+
         return array_filter($files, fn($path) => !str_contains($path, 'temp/'));
     }
 }

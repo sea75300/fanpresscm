@@ -86,7 +86,7 @@ implements \fpcm\controller\interfaces\requestFunctions
 
         $tabs[] = (new \fpcm\view\helper\tabItem('tpl-frontend'))
                 ->setText('HL_OPTIONS_TEMPLATES')
-                ->setUrl('ajax/templates/list', ['src' => 'frontend']);
+                ->setUrl('ajax/templates/twigList', ['src' => 'frontend']);
 
         if ($this->permissions->system->drafts) {
             
@@ -110,7 +110,7 @@ implements \fpcm\controller\interfaces\requestFunctions
 
             $tabs[] = (new \fpcm\view\helper\tabItem('tpl-drafts'))
                     ->setText('TEMPLATE_HL_DRAFTS')
-                    ->setUrl('ajax/templates/list', ['src' => 'drafts']);
+                    ->setUrl('ajax/templates/twigList', ['src' => 'drafts']);
         }
 
         $this->view->addTabs(

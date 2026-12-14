@@ -21,7 +21,7 @@
             <div class="col-auto align-self-center mb-3">
                 <?php $theView->linkButton('system_url_link')
                     ->setText('GLOBAL_EDIT')
-                    ->setUrl(sprintf('%s&module=templates/templates&rg=0', $theView->basePath))
+                    ->setUrl($tplEditUrlOverview)
                     ->setIcon('file-pen')
                     ->setIconOnly(); ?>
             </div>
@@ -37,7 +37,7 @@
             <div class="col-auto align-self-center mb-3">
                 <?php $theView->linkButton('system_url_link')
                     ->setText('GLOBAL_EDIT')
-                    ->setUrl(sprintf('%s&module=templates/templates&rg=1', $theView->basePath))
+                    ->setUrl($tplEditUrlSingle)
                     ->setIcon('file-pen')
                     ->setIconOnly(); ?>
             </div>

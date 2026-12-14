@@ -50,7 +50,7 @@ ajax/comments/delete: ajax/comments/delete
 ajax/templates/savetemp: ajax/templates/savetemptpl
 ajax/templates/fetch: ajax/templates/fetchEditor
 ajax/templates/save: ajax/templates/saveTemplate
-ajax/templates/list: ajax/templates/overview
+ajax/templates/twigList: ajax/templates/twig/overview
 ajax/templates/twigSave: ajax/templates/twig/save
 ajax/templates/twigSavePreview: ajax/templates/twig/savePreview
 ajax/templates/twigDelete: ajax/templates/twig/deleteDraft

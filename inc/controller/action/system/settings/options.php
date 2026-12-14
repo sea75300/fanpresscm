@@ -85,25 +85,26 @@ class options extends \fpcm\controller\abstracts\controller implements \fpcm\con
         define('FPCM_VIEW_DISABLE_FIRST_OPTION', true);
 
         $this->view->assign('timezoneAreas', $this->getTimeZonesAreas());
+        $this->view->assign('editors', \fpcm\components\components::getArticleEditors());
 
         $this->view->assign('systemModes', [
             'SYSTEM_OPTIONS_USEMODE_IFRAME' => 0,
             'SYSTEM_OPTIONS_USEMODE_PHPINCLUDE' => 1
         ]);
-        $this->view->assign('editors', \fpcm\components\components::getArticleEditors());
 
-        $sorts = array(
+
+        $this->view->assign('sorts', [
             'SYSTEM_OPTIONS_NEWS_BYINTERNALID' => 'id',
             'SYSTEM_OPTIONS_NEWS_BYAUTHOR' => 'createuser',
             'SYSTEM_OPTIONS_NEWS_BYWRITTENTIME' => 'createtime',
             'SYSTEM_OPTIONS_NEWS_BYEDITEDTIME' => 'changetime',
-        );
-        $this->view->assign('sorts', $sorts);
+        ]);
 
-        $templates = new \fpcm\model\pubtemplates\templatelist();
+        $templates = new \fpcm\model\templates\pub\templates();
 
-        $this->view->assign('articleTemplates', $templates->getArticleTemplates());
-        $this->view->assign('commentTemplates', $templates->getCommentTemplates());
+        $this->view->assign('articleTemplates', $templates->getbyFolder(\fpcm\model\templates\variables::articles->value));
+        $this->view->assign('commentTemplates', $templates->getbyFolder(\fpcm\model\templates\variables::comments->value));
+
 
         $this->view->assign('globalConfig', $this->config);
         $this->view->assign('languages', array_flip($this->language->getLanguages()));
@@ -124,6 +125,8 @@ class options extends \fpcm\controller\abstracts\controller implements \fpcm\con
         $this->view->assign('articleLimitList', \fpcm\model\system\config::getArticleLimits());
         $this->view->assign('articleLimitListAcp', \fpcm\model\system\config::getAcpArticleLimits());
         $this->view->assign('defaultFontsizes', \fpcm\model\system\config::getDefaultFontsizes());
+
+        $this->initTemplateEditLinks();
 
         $this->view->addJsFiles(['system/options.js']);
         $this->view->addJsVars([
@@ -254,4 +257,41 @@ class options extends \fpcm\controller\abstracts\controller implements \fpcm\con
         return true;
     }
 
+    /**
+     * Template Editor Links
+     * @return void
+     */
+    private function initTemplateEditLinks() : void
+    {
+        if (!$this->config->system_twig) {
+            $this->view->assign('tplEditUrlOverview', \fpcm\classes\tools::getControllerLink('templates/templates', ['rg' => 0]));
+            $this->view->assign('tplEditUrlSingle', \fpcm\classes\tools::getControllerLink('templates/templates', ['rg' => 1]));
+            $this->view->assign('tplEditUrlComment', \fpcm\classes\tools::getControllerLink('templates/templates', ['rg' => 2]));
+            return;
+        }
+
+        $this->view->assign('tplEditUrlOverview', \fpcm\classes\tools::getControllerLink('templates/twig/editor', [
+            'hash' => \fpcm\classes\tools::getHash(
+                \fpcm\classes\dirs::getDataDirPath(\fpcm\classes\dirs::DATA_STYLES,
+                \fpcm\model\templates\variables::articles->value . DIRECTORY_SEPARATOR . $this->config->articles_template_active
+            )),
+            'parent' => \fpcm\model\templates\variables::articles->value
+        ]));
+
+        $this->view->assign('tplEditUrlSingle', \fpcm\classes\tools::getControllerLink('templates/twig/editor', [
+            'hash' => \fpcm\classes\tools::getHash(
+                \fpcm\classes\dirs::getDataDirPath(\fpcm\classes\dirs::DATA_STYLES,
+                \fpcm\model\templates\variables::articles->value . DIRECTORY_SEPARATOR . $this->config->article_template_active
+            )),
+            'parent' => \fpcm\model\templates\variables::articles->value
+        ]));
+
+        $this->view->assign('tplEditUrlComment', \fpcm\classes\tools::getControllerLink('templates/twig/editor', [
+            'hash' => \fpcm\classes\tools::getHash(
+                \fpcm\classes\dirs::getDataDirPath(\fpcm\classes\dirs::DATA_STYLES,
+                \fpcm\model\templates\variables::comments->value . DIRECTORY_SEPARATOR . $this->config->comments_template_active
+            )),
+            'parent' => \fpcm\model\templates\variables::comments->value
+        ]));
+    }
 }

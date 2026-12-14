@@ -39,7 +39,7 @@
                     <div class="col-auto align-self-center mb-3">
                         <?php $theView->linkButton('system_url_link')
                             ->setText('GLOBAL_EDIT')
-                            ->setUrl(sprintf('%s&module=templates/templates&rg=2', $theView->basePath))
+                            ->setUrl($tplEditUrlComment)
                             ->setIcon('file-pen')
                             ->setIconOnly(); ?>
                     </div>

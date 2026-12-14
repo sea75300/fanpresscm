@@ -5,7 +5,7 @@
  * @license http://www.gnu.org/licenses/gpl.txt GPLv3
  */
 
-namespace fpcm\controller\action\templates;
+namespace fpcm\controller\action\templates\legacy;
 
 /**
  * Template controller
