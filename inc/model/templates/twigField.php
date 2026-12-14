@@ -16,7 +16,7 @@ namespace fpcm\model\templates;
  * @license http://www.gnu.org/licenses/gpl.txt GPLv3
  * @since 5.4.0-a1
  */
-class twigField implements \ArrayAccess, \Stringable {
+class twigField implements \ArrayAccess {
 
     /**
      * Field name
@@ -101,10 +101,12 @@ class twigField implements \ArrayAccess, \Stringable {
         return;
     }
 
-    #[\Override]
-    public function __toString(): string
+    /**
+     * get twig field as array
+     * @return array
+     */
+    public function asArray() : array
     {
-        return $this->name;
+        return get_object_vars($this);
     }
-
 }

@@ -174,15 +174,21 @@ extends \fpcm\controller\abstracts\controller
                 continue;
             }
 
+            if ($value instanceof \fpcm\model\templates\twigField) {
+                $value = $value->asArray();
+            }
+
             $subParent = '...';
             if (!is_int($var)) {
 
                 $subParent = $parent . $var;
 
+                $subParentVar = strtoupper(str_replace('.', '_', $subParent));
+
                 $descr = match (true) {
                     is_array($value) && array_is_list($value) => $listVar,
                     is_array($value) && !array_is_list($value) => null,
-                    default => $this->language->translate('TEMPLATE_EDITOR_VARIABLE_' . strtoupper(str_replace('.', '_', $subParent)))
+                    default => $this->language->translate('TEMPLATE_EDITOR_VARIABLE_' . $subParentVar)
                 };
 
                 $subParent .= '.';

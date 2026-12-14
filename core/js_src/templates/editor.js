@@ -20,7 +20,7 @@ fpcm.template_editor = {
             fpcm.editor.initToolbar();
 
             fpcm.dom.bindClick('a[data-tag]', function(_ev, _ui) {
-                fpcm.editor_ace.initToInstance('{{ ' + _ui.dataset.tag, ' }}');
+                fpcm.editor_ace.initToInstance(_ui.dataset.tag, '');
             });
 
 
