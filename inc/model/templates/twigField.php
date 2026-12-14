@@ -16,7 +16,7 @@ namespace fpcm\model\templates;
  * @license http://www.gnu.org/licenses/gpl.txt GPLv3
  * @since 5.4.0-a1
  */
-class twigField implements \ArrayAccess {
+class twigField implements \ArrayAccess, \Stringable {
 
     /**
      * Field name
@@ -99,6 +99,12 @@ class twigField implements \ArrayAccess {
     public function offsetUnset(mixed $offset): void
     {
         return;
+    }
+
+    #[\Override]
+    public function __toString(): string
+    {
+        return $this->name;
     }
 
 }

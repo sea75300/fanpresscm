@@ -5,7 +5,7 @@
  * @license http://www.gnu.org/licenses/gpl.txt GPLv3
  */
 
-namespace fpcm\controller\action\templates;
+namespace fpcm\controller\action\templates\twig;
 
 /**
  * Template preview controller
@@ -13,7 +13,7 @@ namespace fpcm\controller\action\templates;
  * @copyright (c) 2026, Stefan Seehafer
  * @license http://www.gnu.org/licenses/gpl.txt GPLv3
  */
-class preview2 extends \fpcm\controller\abstracts\controller
+class preview extends \fpcm\controller\abstracts\controller
 {
 
     use \fpcm\controller\traits\templates\editor;

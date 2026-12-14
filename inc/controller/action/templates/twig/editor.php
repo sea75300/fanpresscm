@@ -5,7 +5,7 @@
  * @license http://www.gnu.org/licenses/gpl.txt GPLv3
  */
 
-namespace fpcm\controller\action\templates;
+namespace fpcm\controller\action\templates\twig;
 
 /**
  * Template editor
@@ -182,8 +182,7 @@ extends \fpcm\controller\abstracts\controller
                 $descr = match (true) {
                     is_array($value) && array_is_list($value) => $listVar,
                     is_array($value) && !array_is_list($value) => null,
-                    !trim($value) => $this->language->translate('TEMPLATE_EDITOR_VARIABLE_' . strtoupper(str_replace('.', '_', $subParent))),
-                    default => $value,
+                    default => $this->language->translate('TEMPLATE_EDITOR_VARIABLE_' . strtoupper(str_replace('.', '_', $subParent)))
                 };
 
                 $subParent .= '.';

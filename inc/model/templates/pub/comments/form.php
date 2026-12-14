@@ -7,7 +7,6 @@
 
 namespace fpcm\model\templates\pub\comments;
 
-
 /**
  * Twig based comment form frontend template
  *
@@ -64,11 +63,11 @@ class form extends \fpcm\model\templates\twig
     public function onBeforeRender(): bool
     {
         return $this->fromSystemTemplate(
-            'comment_form.html.twig', //$this->getConfig()->articles_template_active,
+            'form.html.twig', //$this->getConfig()->articles_template_active,
             $this->vars
         );
     }
-    
+
     #[\Override]
     public function asExample(): bool
     {
@@ -78,7 +77,7 @@ class form extends \fpcm\model\templates\twig
             \fpcm\components\components::getChatptchaProvider()
         );
 
-        return true;
+        return $this->onBeforeRender();
     }
 
         /**
@@ -91,6 +90,27 @@ class form extends \fpcm\model\templates\twig
         $this->registerCommentFormFunctions();
         return true;
     }
+
+    /**
+     * Template content matches pre-conditions
+     * @param \fpcm\model\templates\pub\file $file
+     *  @param string $content
+     * @return void
+     */
+    #[\Override]
+    public function matchPreconditions(\fpcm\model\templates\pub\file $file, string $content): void
+    {
+        if (!$this->getConfig()->comments_privacy_optin) {
+            return;
+        }
+
+        if (str_contains($content, 'form.privacyComfirmation')) {
+            return;
+        }
+
+        throw new \fpcm\model\exceptions\template('SAVE_FAILED_TEMPLATE_CF_PRIVACYMISSING', 200);
+    }
+
 
 
 }

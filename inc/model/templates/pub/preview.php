@@ -59,9 +59,13 @@ class preview {
         $this->style = filter_var($style, FILTER_SANITIZE_URL);
     }
 
-    final public function cleanup()
+    /**
+     * Preview settings cleanup
+     * @return bool
+     */
+    final public function cleanup() : bool
     {
-        $this->optInstance()->remove();
+        return $this->optInstance()->remove();
     }
 
     /**

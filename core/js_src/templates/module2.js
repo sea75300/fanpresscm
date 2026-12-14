@@ -174,7 +174,7 @@ fpcm.templates = {
     },
 
     _saveTemplate: function(_ui, _btn) {
-        fpcm.ajax.post('templates/save2', {
+        fpcm.ajax.post('templates/twigSave', {
             data: {
                 hash: _btn.dataset.hash,
                 parent: _btn.dataset.parent,
@@ -193,7 +193,7 @@ fpcm.templates = {
 
         fpcm.ui_dialogs.confirm({
             clickYes: () =>  {
-                fpcm.ajax.post('templates/delete', {
+                fpcm.ajax.post('templates/twigDelete', {
                     data: {
                         hash: _hash
                     },
@@ -218,7 +218,7 @@ fpcm.templates = {
             localStorage.setItem('_previewStyle', _style);
         }
 
-        fpcm.ajax.post('templates/savePreview2', {
+        fpcm.ajax.post('templates/twigSavePreview', {
             quiet: true,
             data: {
                 hash: _btn.dataset.hash,
@@ -235,7 +235,7 @@ fpcm.templates = {
                 fpcm.ui_dialogs.create({
                     id: 'templatepreview-layer',
                     closeButton: true,
-                    url: `${fpcm.vars.actionPath}templates/preview2&parent=${_btn.dataset.parent}&hash=${_btn.dataset.hash}`
+                    url: `${fpcm.vars.actionPath}templates/twig/preview&parent=${_btn.dataset.parent}&hash=${_btn.dataset.hash}`
                 });
             }
         });
@@ -250,7 +250,7 @@ fpcm.templates = {
 
         let _open = document.createElement('a');
         _open.classList.add('btn', 'btn-secondary', 'mx-0', 'me-lg-2', 'shadow-sm');
-        _open.dataset.url = fpcm.vars.actionPath + 'templates/editor&hash=' + _file.hash + '&parent=' + _file.parentFolder;
+        _open.dataset.url = fpcm.vars.actionPath + 'templates/twig/editor&hash=' + _file.hash + '&parent=' + _file.parentFolder;
         _open.dataset.name = _file.filename;
         _open.dataset.hash = _file.hash;
         _open.dataset.parent = _file.parentFolder;

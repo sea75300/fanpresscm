@@ -228,7 +228,7 @@ class navigation extends \fpcm\model\abstracts\staticModel {
                 ->setId('categories')
                 ->setAccessible($this->permissions->system->categories)
                 ->setSpacer(),
-            (new navigationItem())->setUrl('templates/templates')
+            (new navigationItem())->setUrl('templates/templates' . ($this->config->system_twig ? '2' : ''))
                 ->setDescription('HL_OPTIONS_TEMPLATES')
                 ->setIcon('code')
                 ->setAccessible($this->permissions->system->templates)

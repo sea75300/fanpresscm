@@ -5,7 +5,7 @@
  * @license http://www.gnu.org/licenses/gpl.txt GPLv3
  */
 
-namespace fpcm\controller\ajax\templates;
+namespace fpcm\controller\ajax\templates\twig;
 
 /**
  * AJAX delete draft

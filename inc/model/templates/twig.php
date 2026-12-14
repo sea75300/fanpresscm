@@ -352,5 +352,17 @@ class twig
 
         ];
     }
+    
+    /**
+     * Template content matches pre-conditions
+     * @param pub\file $file
+     * @param string $content
+     * @return void
+     * @throws \Exception
+     */
+    public function matchPreconditions(pub\file $file, string $content) : void
+    {
+        return;
+    }
 
 }

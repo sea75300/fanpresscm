@@ -5,7 +5,7 @@
  * @license http://www.gnu.org/licenses/gpl.txt GPLv3
  */
 
-namespace fpcm\controller\ajax\templates;
+namespace fpcm\controller\ajax\templates\twig;
 
 /**
  * AJAX save template preview code
@@ -62,8 +62,27 @@ class save extends \fpcm\controller\abstracts\ajaxController
         if ($this->file instanceof \fpcm\model\files\templatefile) {
             $this->file->setContent($content);
             $result = $this->file->save();
+
+            (new \fpcm\model\templates\pub\preview( $this->hash, $this->file->getFilename() ))->cleanup();
         }
         elseif ($this->file instanceof \fpcm\model\templates\pub\file) {
+            
+            $tpl = $this->getTemplateObject($this->file->getFilename());
+            if ($tpl !== null) {
+                
+                try {
+                    $tpl->matchPreconditions($this->file, $content);
+                } catch (\fpcm\model\exceptions\template $e) {
+                    $msg = new \fpcm\view\message(
+                        $e->getMessage(),
+                        \fpcm\view\message::TYPE_ERROR
+                    );
+
+                    $this->response->setCode($e->getCode())->setReturnData(new \fpcm\model\http\responseMessage($msg))->fetch();                         
+                    return true;
+                }
+            }
+
             $result = $this->file->save($content);
         }
 
@@ -84,31 +103,6 @@ class save extends \fpcm\controller\abstracts\ajaxController
         );
 
         $this->response->setCode(200)->setReturnData(new \fpcm\model\http\responseMessage($msg))->fetch();
-
-
-
-        /*$this->template->setContent($this->content);
-        $res = $this->template->save();
-
-        $isCommentForm = $this->tplid == \fpcm\model\pubtemplates\commentform::TEMPLATE_ID ? true : false;
-        if ($res === \fpcm\model\pubtemplates\commentform::SAVE_ERROR_FORMURL && $isCommentForm) {
-            $this->response->setReturnData(new \fpcm\view\message($this->language->translate('SAVE_FAILED_TEMPLATE_CF_URLMISSING'), \fpcm\view\message::TYPE_ERROR) )->fetch();
-            return false;
-        }
-
-        if ($this->config->comments_privacy_optin && $res === \fpcm\model\pubtemplates\commentform::SAVE_ERROR_PRIVACY && $isCommentForm) {
-            $this->response->setReturnData(new \fpcm\view\message($this->language->translate('SAVE_FAILED_TEMPLATE_CF_PRIVACYMISSING'), \fpcm\view\message::TYPE_ERROR) )->fetch();
-            return false;
-        }
-
-        if (!$res) {
-            $txt = $this->language->translate('SAVE_FAILED_TEMPLATE', [ '{{filename}}' => $this->template->getFilename() ]);
-            $this->response->setReturnData(new \fpcm\view\message($txt, \fpcm\view\message::TYPE_ERROR) )->fetch();
-            return false;
-        }
-
-        $txt = $this->language->translate('SAVE_SUCCESS_TEMPLATE', [ '{{filename}}' => $this->template->getFilename() ]);
-        $this->response->setReturnData(new \fpcm\view\message($txt, \fpcm\view\message::TYPE_NOTICE) )->fetch();        */
         return true;
     }
 

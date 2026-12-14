@@ -5,7 +5,7 @@
  * @license http://www.gnu.org/licenses/gpl.txt GPLv3
  */
 
-namespace fpcm\controller\action\templates;
+namespace fpcm\controller\action\templates\twig;
 
 /**
  * Template controller
@@ -13,10 +13,20 @@ namespace fpcm\controller\action\templates;
  * @copyright (c) 2026, Stefan Seehafer
  * @license http://www.gnu.org/licenses/gpl.txt GPLv3
  */
-class templates_new
+class templates
 extends \fpcm\controller\abstracts\controller
 implements \fpcm\controller\interfaces\requestFunctions
 {
+
+    /**
+     * 
+     * @return bool
+     */
+    public function isAccessible(): bool
+    {
+        return $this->permissions->system->templates && $this->config->system_twig;
+    }
+
     /**
      *
      * @return string

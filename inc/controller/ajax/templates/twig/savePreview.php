@@ -5,7 +5,7 @@
  * @license http://www.gnu.org/licenses/gpl.txt GPLv3
  */
 
-namespace fpcm\controller\ajax\templates;
+namespace fpcm\controller\ajax\templates\twig;
 
 /**
  * AJAX preview save template controller
@@ -14,7 +14,7 @@ namespace fpcm\controller\ajax\templates;
  * @license http://www.gnu.org/licenses/gpl.txt GPLv3
  * @since 5.4.0-a1
  */
-class preview2 extends \fpcm\controller\abstracts\ajaxController
+class savePreview extends \fpcm\controller\abstracts\ajaxController
 {
     use \fpcm\controller\traits\templates\editor;
 
@@ -46,7 +46,7 @@ class preview2 extends \fpcm\controller\abstracts\ajaxController
             $style ?? ''
         );
 
-        if (!$opt->save() || !$opt->saveTempTemplate($content)) {
+        if (!$opt->cleanup() || !$opt->save() || !$opt->saveTempTemplate($content)) {
             $this->response->setCode(501)->setReturnData('0')->fetch();
             return false;
         }
