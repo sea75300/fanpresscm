@@ -65,6 +65,10 @@ fpcm.editor_hugerte = {
             params.autosave_restore_when_empty = false;
         }
 
+        if (_config.visualblocks_default_state !== undefined) {
+            params.visualblocks_default_state = _config.visualblocks_default_state;
+        }
+
         if (_config.images_upload_url !== undefined && _config.automatic_uploads !== undefined) {
             params.images_upload_url = _config.images_upload_url;
             params.automatic_uploads = _config.automatic_uploads;

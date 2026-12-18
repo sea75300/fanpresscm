@@ -1,6 +1,6 @@
 {
   "name": "cropperjs",
-  "version": "2.1.1",
+  "version": "2.3.1",
   "description": "JavaScript image cropper.",
   "main": "dist/cropper.raw.js",
   "module": "dist/cropper.esm.raw.js",
@@ -73,8 +73,8 @@
   "bugs": "https://github.com/fengyuanchen/cropperjs/issues",
   "homepage": "https://github.com/fengyuanchen/cropperjs/tree/main/packages/cropperjs/#readme",
   "dependencies": {
-    "@cropper/elements": "^2.1.1",
-    "@cropper/utils": "^2.1.1"
+    "@cropper/elements": "^2.3.1",
+    "@cropper/utils": "^2.3.1"
   },
-  "gitHead": "0bbb4de016306245055fbf6cf8e3cfd885890968"
+  "gitHead": "d671590f32aa655eba87069b61b1e22ff0a2fb63"
 }
